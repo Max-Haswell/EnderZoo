@@ -1,4 +1,22 @@
 -------------------------------------------
+Version 4.0.0
+-------------------------------------------
+
+Fixes
+
+- Ender and Concussion Charges did not work when the Confusing Charge was disabled: the primed charge entity and the
+  explosion packet were only registered from the confusing charge block, so the client was never told about the
+  entity, the entity could not be saved and the explosion effect packet was sent unregistered. The shared parts are
+  now registered as soon as any of the three charges is enabled
+- A configured enchantment id is validated now. Using an id that another mod already owns silently replaced that
+  mod's enchantment, and an id outside of the id array crashed the game while loading; both fall back to a free id
+  with a warning instead
+- The dimension exclusions of the spawn config (SpawnConfig_*.xml) only worked while at least one of the difficulty
+  modifier options was enabled, because the same event handler switches both. The handler is always registered now
+- The spawn check stops at the first entry that forbids spawning in a dimension instead of continuing to check the
+  remaining entries of that mob
+
+-------------------------------------------
 Version 3.0.0
 -------------------------------------------
 

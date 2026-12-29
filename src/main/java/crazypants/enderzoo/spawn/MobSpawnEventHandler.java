@@ -115,6 +115,7 @@ public class MobSpawnEventHandler {
         for (ISpawnEntry ent : MobSpawns.instance.getEntriesFor(name)) {
             if (!ent.canSpawnInDimension(evt.world)) {
                 evt.setResult(Result.DENY);
+                return;
             }
         }
 
@@ -188,7 +189,7 @@ public class MobSpawnEventHandler {
             adjustBaseAttack(entity, attackModifier);
         }
         if (healthModifier != 1) {
-            addjustBaseHealth(entity, healthModifier);
+            adjustBaseHealth(entity, healthModifier);
         }
     }
 
@@ -202,11 +203,11 @@ public class MobSpawnEventHandler {
             adjustBaseAttack(entity, attackModifier);
         }
         if (healthModifier != 1) {
-            addjustBaseHealth(entity, healthModifier);
+            adjustBaseHealth(entity, healthModifier);
         }
     }
 
-    protected void addjustBaseHealth(EntityLivingBase ent, double healthModifier) {
+    protected void adjustBaseHealth(EntityLivingBase ent, double healthModifier) {
         IAttributeInstance att = ent.getAttributeMap().getAttributeInstance(SharedMonsterAttributes.maxHealth);
         if (att == null) {
             return;
@@ -225,7 +226,7 @@ public class MobSpawnEventHandler {
         }
         att.setBaseValue(newValue);
         ent.setHealth((float) newValue);
-        // System.out.println("MobSpawnEventHandler.addjustBaseHealth: Base health changed from: " + curValue + " to " +
+        // System.out.println("MobSpawnEventHandler.adjustBaseHealth: Base health changed from: " + curValue + " to " +
         // newValue);
     }
 

@@ -85,6 +85,10 @@ public class EnderZoo {
         itemEnderFragment = ItemEnderFragment.create();
         itemGuardiansBow = ItemGuardiansBow.create();
 
+        if (Config.confusingChargeEnabled || Config.enderChargeEnabled || Config.concussionChargeEnabled) {
+            // The primed charge entity and its explosion packet are shared by all three charge blocks
+            BlockConfusingCharge.registerSharedParts();
+        }
         if (Config.confusingChargeEnabled) {
             blockConfusingCharge = BlockConfusingCharge.create();
         }
@@ -165,10 +169,10 @@ public class EnderZoo {
         MobSpawns.instance.loadSpawnConfig();
         addRecipes();
 
-        if (Config.enderZooDifficultyModifierEnabled || Config.globalDifficultyModifierEnabled) {
-            spawnEventHandler = new MobSpawnEventHandler();
-            spawnEventHandler.init();
-        }
+        // Always registered: the handler also applies the dimension exclusions of the spawn config, which have nothing
+        // to do with the difficulty modifiers (those check their own config flags).
+        spawnEventHandler = new MobSpawnEventHandler();
+        spawnEventHandler.init();
 
     }
 

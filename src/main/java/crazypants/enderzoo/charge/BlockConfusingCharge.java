@@ -36,7 +36,19 @@ public class BlockConfusingCharge extends BlockTNT implements ICharge {
 
     private int chargeId;
 
-    public static BlockConfusingCharge create() {
+    private static boolean sharedPartsRegistered;
+
+    /**
+     * Registers the primed charge entity and the explosion packet. All three charge blocks share them, and this used to
+     * run from {@link #create()}, which is only called when the confusing charge is enabled: with only the ender or
+     * concussion charge enabled the entity was never registered (so the client is not told about it and it cannot be
+     * saved) and the explosion packet was sent unregistered.
+     */
+    public static void registerSharedParts() {
+        if (sharedPartsRegistered) {
+            return;
+        }
+        sharedPartsRegistered = true;
 
         PacketHandler.INSTANCE.registerMessage(
                 PacketExplodeEffect.class,
@@ -54,6 +66,10 @@ public class BlockConfusingCharge extends BlockTNT implements ICharge {
                 64,
                 100,
                 false);
+    }
+
+    public static BlockConfusingCharge create() {
+        registerSharedParts();
 
         if (!Config.confusingChargeEnabled) {
             return null;

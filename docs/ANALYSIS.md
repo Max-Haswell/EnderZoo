@@ -79,6 +79,22 @@
 умолчанию, звуки Wither Cat — ванильные кошачьи (`TODO` в коде), выбор эффекта зелья ведьмы зависит от порядка
 `Potion.potionTypes`.
 
+### 0.4 Четвёртая волна: заряды, чары, спавн (v4.0.0)
+
+| # | Проблема | Где | Как исправлено |
+|---|---|---|---|
+| 1 | Ender/Concussion заряды не работали, если отключён «спутывающий» заряд: сущность `EntityPrimedCharge` и пакет `PacketExplodeEffect` регистрировались только внутри `BlockConfusingCharge.create()`, а он вызывается лишь при `confusingChargeEnabled`. Итог: сущность не регистрируется (клиент о ней не знает, в NBT не сохраняется), а `sendToAllAround` отправляет незарегистрированный пакет — эффекта взрыва нет | `charge/BlockConfusingCharge.java`, `EnderZoo.preInit` | общая регистрация вынесена в `registerSharedParts()` (идемпотентно), вызывается из `preInit`, если включён хотя бы один заряд |
+| 2 | ID чар не проверялся: занятый чужим модом id молча затирал его чары, а id за пределами массива (`> 255`) ронял игру при загрузке | `enchantment/Enchantments.java` | `resolveId()` проверяет диапазон и занятость, при конфликте пишет warn и берёт свободный id |
+| 3 | Исключения измерений из `SpawnConfig_*.xml` работали только при включённом модификаторе сложности: обработчик `MobSpawnEventHandler` создавался под условием `enderZoo/globalDifficultyModifierEnabled`, хотя он же обслуживает `CheckSpawn` | `EnderZoo.postInit` | обработчик регистрируется всегда; сами модификаторы по-прежнему проверяют свои флаги |
+| 4 | `onCheckSpawn` продолжал перебор записей после `Result.DENY` | `spawn/MobSpawnEventHandler.java` | выход из цикла по первой запрещающей записи; заодно исправлено имя `addjustBaseHealth` → `adjustBaseHealth` |
+
+Проверено в этой волне и признано корректным: `EntityEnderminy` (обзор файла целиком, телепорт/взгляд/группа/дроп —
+паритет с ванильным эндерменом), `EntityWitherCat` (рост/масштаб/модификаторы), `ItemGuardiansBow` (стрельба,
+бесконечность, расход стрел), `BlockConfusingCharge`/`BlockConcussionCharge`/`BlockEnderCharge` (эффекты),
+`PacketExplodeEffect`, `RenderPrimedCharge`, `RenderUtil`, `ModelDireSlime`, `ModelWitherCat`, `EnderZooTab`,
+`ConfigFactoryEnderZoo`/`GuiConfigFactoryEnderZoo` (Forge сам приводит имена категорий к нижнему регистру, поэтому
+`section.lc()` корректен), `MobSpawns`/`SpawnConfig` (загрузка и слияние записей), `BrewingUtil`.
+
 ### 0.3 Третья волна: Fallen Knight/Mount, Wither Witch, Dire Wolf, конфиг, рендеры (v3.0.0)
 
 | # | Проблема | Где | Как исправлено |
