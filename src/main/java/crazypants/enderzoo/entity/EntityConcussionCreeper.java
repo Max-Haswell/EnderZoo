@@ -87,12 +87,17 @@ public class EntityConcussionCreeper extends EntityCreeper implements IEnderZooM
                             for (int i = 0; i < 20 && !done; i++) {
                                 done = TeleportHelper.teleportRandomly(ent, Config.concussionCreeperMaxTeleportRange);
                             }
-                        }
-                        if (ent instanceof EntityPlayer) {
+                            // The potion effect has to be applied on the server, as the client never expires effects
+                            // it created itself: such an effect sticks around with a frozen timer until the player
+                            // dies (the client only drops effects when the server sends a removal packet).
+                            if (ent instanceof EntityPlayer) {
+                                EnderZoo.proxy.setInstantConfusionOnPlayer(
+                                        (EntityPlayer) ent,
+                                        Config.concussionCreeperConfusionDuration);
+                            }
+                        } else if (ent instanceof EntityPlayer) {
                             worldObj.playSoundEffect(ent.posX, ent.posY, ent.posZ, "mob.endermen.portal", 1.0F, 1.0F);
-                            EnderZoo.proxy.setInstantConfusionOnPlayer(
-                                    (EntityPlayer) ent,
-                                    Config.concussionCreeperConfusionDuration);
+                            EnderZoo.proxy.setPortalOverlayOnPlayer((EntityPlayer) ent);
                         }
                     }
                 }

@@ -2,8 +2,6 @@ package crazypants.enderzoo;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
 import net.minecraft.world.World;
 import net.minecraftforge.client.MinecraftForgeClient;
 
@@ -78,12 +76,13 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
-    public void setInstantConfusionOnPlayer(EntityPlayer ent, int duration) {
-        ent.addPotionEffect(new PotionEffect(Potion.confusion.getId(), duration, 1, true));
-        // Only show the portal screen effect for the local player when they were
-        // actually caught in the blast, not for every client that sees the explosion.
-        if (ent == Minecraft.getMinecraft().thePlayer) {
-            Minecraft.getMinecraft().thePlayer.timeInPortal = 1;
+    public void setPortalOverlayOnPlayer(EntityPlayer ent) {
+        // Only show the portal screen effect for the local player when they were actually caught in the blast, not
+        // for every client that sees the explosion. The entities are compared by id as the server side player
+        // entity is passed in when playing single player.
+        EntityPlayer localPlayer = Minecraft.getMinecraft().thePlayer;
+        if (localPlayer != null && ent != null && ent.getEntityId() == localPlayer.getEntityId()) {
+            localPlayer.timeInPortal = 1;
         }
     }
 

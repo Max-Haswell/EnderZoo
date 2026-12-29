@@ -18,6 +18,10 @@ Fixes
 - Wither Witches no longer register their swim task twice, their drop count is randomised again and all of the
   configured cats are spawned
 - Removed the unfinished potion item/entity/renderer, leftover debug output and the debug block in the renderer
+- Mod effects no longer stick around with a frozen timer: the confusion of the confusing/concussion charges and of
+  the concussion creeper is applied by the server now (an effect that is created on the client is never removed and
+  only clears when the player dies), and the Withering/Decay enchantments no longer reset the wither timer on every
+  hit, so the countdown always runs to its end
 
 Localization
 

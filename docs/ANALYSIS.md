@@ -33,6 +33,31 @@
 Проверить сборкой в песочнице не удалось (нет JDK и доступа к GTNH Nexus) — синтаксис всех файлов
 проверен парсером Java-грамматики, но `spotlessCheck`/компиляция должны быть прогнаны в CI.
 
+### 0.1 Зависающие эффекты (по отчёту игрока: «отсчёт идёт, замирает на 00:09 и не заканчивается, пока не умрёшь»)
+
+Механика 1.7.10 (сверено по исходникам `EntityLivingBase`, `PotionEffect`, `EntityPlayerMP`, `EntityArrow`):
+
+* `EntityLivingBase.updatePotionEffects()` снимает истёкший эффект **только на сервере**
+  (`if (!this.worldObj.isClient) { iterator.remove(); onFinishedPotionEffect(...); }`). Клиент ждёт пакет
+  `S1EPacketRemoveEntityEffect`, который отправляет `EntityPlayerMP.onFinishedPotionEffect()`. Эффект, созданный
+  на клиенте, серверу неизвестен ⇒ пакета не будет ⇒ иконка и таймер висят навсегда и пропадают только при
+  смерти/респавне (создаётся новый `EntityPlayerSP`).
+* `PotionEffect.combine()` при равном amplifier обновляет длительность только если новая больше, поэтому повторное
+  наложение на каждом ударе/попадании стрелы «пришпиливает» таймер. При `Config.enchantmentWither{Duration} = 200`
+  тиков HUD показывает `0:10` ровно один тик, а остальные 19 тиков из 20 — `0:09`, т.е. выглядит как «зависло на 00:09».
+* `EntityArrow` вызывает `EnchantmentHelper.func_151385_b(shooter, target)` при попадании, т.е. зачарования
+  EnderZoo работают и на стрелах (в том числе на стрелах мобов со случайно зачарованным луком).
+
+| Место | Что было | Что сделано |
+|---|---|---|
+| `charge/BlockConfusingCharge.java` (`explodeEffect`, `@SideOnly(CLIENT)`) | confusion накладывался только на клиенте, сервер о нём не знал | наложение перенесено в `explode()` (сервер) с тем же расчётом длительности по расстоянию; на клиенте остались частицы и оверлей портала |
+| `entity/EntityConcussionCreeper.java` (цикл по сущностям) | `setInstantConfusionOnPlayer` вызывался на обеих сторонах, клиентская копия эффекта не снималась | вызов только при `!worldObj.isRemote`; на клиенте — только звук и оверлей |
+| `enchantment/EnchantmentWither{Arrow,Weapon}.java` | `addPotionEffect` на каждом ударе/попадании | эффект выдаётся, только если у цели его ещё нет (и только при `duration > 0`) |
+| `CommonProxy`, `ClientProxy` | в `setInstantConfusionOnPlayer` смешаны серверная логика и клиентский визуал | разделено: `setInstantConfusionOnPlayer` (сервер) и `setPortalOverlayOnPlayer` (клиент, сравнение по `getEntityId()`) |
+
+Не менялось: ванильные splash-зелья ведьмы (`EntityPotion`, `potion/BrewingUtil.java`) — длительность считает
+`PotionHelper`, а обновление таймера при повторном попадании splash-зелья является ванильным поведением.
+
 ---
 
 ## 1. Краткое резюме

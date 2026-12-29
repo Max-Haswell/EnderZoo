@@ -108,29 +108,46 @@ public class BlockConfusingCharge extends BlockTNT implements ICharge {
                 3F,
                 1.4f + ((world.rand.nextFloat() - world.rand.nextFloat()) * 0.2F));
 
+        // The confusion effect has to be applied on the server. An effect that is only created on the client is never
+        // removed again (the client drops effects only when the server tells it to), so its timer would stop counting
+        // down and the effect would stay on the player until they die.
+        applyConfusionEffect(world, entity.posX, entity.posY, entity.posZ);
+
         PacketHandler.sendToAllAround(new PacketExplodeEffect(entity, this), entity);
     }
 
     @SuppressWarnings("unchecked")
+    protected void applyConfusionEffect(World world, double x, double y, double z) {
+        double maxDistanceSq = Config.confusingChargeRange * Config.confusingChargeRange;
+        List<EntityPlayer> players = world.getEntitiesWithinAABB(
+                EntityPlayer.class,
+                EntityUtil.getBoundsAround(x, y, z, Config.confusingChargeRange));
+        if (players == null) {
+            return;
+        }
+        for (EntityPlayer player : players) {
+            double playerDistSq = player.getDistanceSq(x, y, z);
+            if (playerDistSq < maxDistanceSq) {
+                EnderZoo.proxy.setInstantConfusionOnPlayer(player, getConfusionDuration(playerDistSq, maxDistanceSq));
+            }
+        }
+    }
+
+    private static int getConfusionDuration(double playerDistSq, double maxDistanceSq) {
+        double scale = 1 - playerDistSq / maxDistanceSq;
+        scale = Math.exp(scale) / Math.E;
+        return (int) Math.ceil(Config.confusingChargeEffectDuration * scale);
+    }
+
     @Override
     @SideOnly(Side.CLIENT)
     public void explodeEffect(World world, double x, double y, double z) {
 
-        List<EntityPlayer> players = world.getEntitiesWithinAABB(
-                EntityPlayer.class,
-                EntityUtil.getBoundsAround(x, y, z, Config.confusingChargeRange));
-        if (players != null) {
-
-            double maxDistanceSq = Config.confusingChargeRange * Config.confusingChargeRange;
-            for (EntityPlayer player : players) {
-                double playerDistSq = player.getDistanceSq(x, y, z);
-                if (playerDistSq < maxDistanceSq) {
-                    double scale = 1 - playerDistSq / maxDistanceSq;
-                    scale = Math.exp(scale) / Math.E;
-                    int duration = (int) Math.ceil(Config.confusingChargeEffectDuration * scale);
-                    EnderZoo.proxy.setInstantConfusionOnPlayer(player, duration);
-                }
-            }
+        // Everything here is purely visual, the confusion effect itself is applied by the server (see explode)
+        EntityPlayer localPlayer = EnderZoo.proxy.getClientPlayer();
+        if (localPlayer != null
+                && localPlayer.getDistanceSq(x, y, z) < Config.confusingChargeRange * Config.confusingChargeRange) {
+            EnderZoo.proxy.setPortalOverlayOnPlayer(localPlayer);
         }
 
         world.spawnParticle("hugeexplosion", x, y, z, 1.0D, 0.0D, 0.0D);
