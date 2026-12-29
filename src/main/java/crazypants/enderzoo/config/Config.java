@@ -70,7 +70,6 @@ public final class Config {
     public static int enderminyAttackDamage = 10;
     public static int enderminyHealth = 20;
     public static boolean enderminyGroupAgro = true;
-    public static int enderminyMaxGroupSize = 3;
     public static boolean enderminySpawnInLitAreas = false;
     public static boolean enderminySpawnOnlyOnGrass = true;
     public static int enderminyMinSpawnY = 0;
@@ -266,13 +265,6 @@ public final class Config {
                 sectionEnderminy.name,
                 enderminyGroupAgro,
                 "When true attacking one Enderminy will cause other Enderminies who witness the attack to attack the player as well");
-        enderminyMaxGroupSize = config
-                .get(
-                        sectionEnderminy.name,
-                        "enderminyMaxGroupSize",
-                        enderminyMaxGroupSize,
-                        "Maximum number of Enderminies that will spawn in a single group")
-                .getInt(enderminyMaxGroupSize);
         enderminySpawnInLitAreas = config.getBoolean(
                 "enderminySpawnInLitAreas",
                 sectionEnderminy.name,

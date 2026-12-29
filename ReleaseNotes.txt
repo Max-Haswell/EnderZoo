@@ -1,4 +1,16 @@
 -------------------------------------------
+Version 7.0.0
+-------------------------------------------
+
+Fixes
+
+- 'direWolfHardAttackModifier' was read from the config and then never used, so a Dire Wolf did the same damage on
+  every difficulty. The bonus is applied to the base attack damage of newly spawned dire wolves on hard difficulty
+- The 'enderminyMaxGroupSize' option never had any effect: group sizes are set per spawn entry in
+  SpawnConfig_Core.xml (minGrp/maxGrp). The dead option was removed so the config does not promise it
+- The homepage in mcmod.info pointed at the upstream repository instead of this one
+
+-------------------------------------------
 Version 6.0.0
 -------------------------------------------
 

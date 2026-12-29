@@ -5,7 +5,7 @@
   "description": "Adds new mobs, items, blocks, enchantments and charges to the game",
   "version": "${modVersion}",
   "mcversion": "${minecraftVersion}",
-  "url": "https://github.com/GTNewHorizons/EnderZoo",
+  "url": "https://github.com/Max-Haswell/EnderZoo",
   "updateUrl": "",
   "authors": [
     "crazypants"

@@ -79,6 +79,25 @@
 умолчанию, звуки Wither Cat — ванильные кошачьи (`TODO` в коде), выбор эффекта зелья ведьмы зависит от порядка
 `Potion.potionTypes`.
 
+### 0.7 Седьмая волна: мёртвые настройки конфига (v7.0.0)
+
+| # | Проблема | Где | Как исправлено |
+|---|---|---|---|
+| 1 | `direWolfHardAttackModifier` («The increase to damage when playing on hard») читался из конфига, но нигде не использовался: прямой волк бил одинаково на всех сложностях. Единственная реализация «хард-бонуса» была у Wither Cat | `entity/EntityDireWolf.java` | при инициализации атрибутов на сложности Hard базовый урон увеличивается на значение настройки (по аналогии с `witherCatAngryAttackDamageHardModifier`) |
+| 2 | `enderminyMaxGroupSize` («Maximum number of Enderminies that will spawn in a single group») не читался нигде: размер группы эндермини задаётся записью спавна в `SpawnConfig_Core.xml` (`minGrp`/`maxGrp`) | `config/Config.java` | мёртвая настройка удалена, чтобы конфиг не обещал несуществующего поведения |
+| 3 | `mcmod.info` в поле `url` вёл на upstream-репозиторий GTNewHorizons | `src/main/resources/mcmod.info` | ссылка заменена на репозиторий этой сборки |
+
+Проверено в этой волне дополнительно: `EntityConcussionCreeper` (взрыв через рефлексию полей ванильного крипера, эффекты
+только на сервере, дроп), `EntityFallenMount` (маунт, броня, деспавн в мирном режиме, `updateAttackAI`),
+`RenderFallenMount`, `RenderDirewolf`, `GuardiansBowRenderer`, `PacketExplodeEffect`, `EntityPrimedCharge`
+(NBT позиции пишет `Entity.writeToNBT` — `writeEntityToNBT` абстрактный, поэтому отсутствие `super` не баг),
+`EntityWitherWitch`/`EntityWitherCat` (рост, лечение, возврат здоровья после роста), `MobSpawnEventHandler`,
+`MobSpawns` (remove/add spawn, фильтры биомов), `GuiConfigFactoryEnderZoo` + сверка с FML: имена категорий в GUI
+совпадают с ключами конфига (`getCategory` приводит к нижнему регистру), `TeleportHelper`, `ConfigFactoryEnderZoo`,
+`ItemSpawnEgg`. Дополнительно автоматически проверено: во всех сущностях переопределения `onUpdate`/`onLivingUpdate`/
+`onDeath`/`setDead`/`read`/`writeEntityFromNBT` вызывают `super` (кроме намеренных исключений), текстуры мобов лежат в
+`assets/enderzoo/entity/`, format-строк в `lang`-файлах нет.
+
 ### 0.6 Шестая волна: клиентский код, конфиг и рендер (v6.0.0)
 
 | # | Проблема | Где | Как исправлено |

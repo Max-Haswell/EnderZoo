@@ -136,6 +136,13 @@ public class EntityDireWolf extends EntityMob implements IEnderZooMob {
         getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(0.5D);
         getEntityAttribute(SharedMonsterAttributes.followRange).setBaseValue(40.0D);
         MobInfo.DIRE_WOLF.applyAttributes(this);
+        // 'direWolfHardAttackModifier' used to be read from the config and then ignored, so a dire wolf did the same
+        // damage on every difficulty
+        if (EntityUtil.isHardDifficulty(worldObj)) {
+            getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(
+                    getEntityAttribute(SharedMonsterAttributes.attackDamage).getBaseValue()
+                            + Config.direWolfHardAttackModifier);
+        }
     }
 
     @Override
