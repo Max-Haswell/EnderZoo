@@ -1,0 +1,332 @@
+# Ender Zoo (GTNH, 1.7.10) — технический анализ репозитория
+
+Ветка: `arena/49177f8d-enderzoo`, база: `v1.4.0` (`8fe1997`).
+Дата анализа: 2026-12-29.
+
+---
+
+## 0. Статус исправлений (обновлено)
+
+Часть находок уже исправлена в ветке `arena/49177f8d-enderzoo`:
+
+| Находка | Статус | Изменённые файлы |
+|---|---|---|
+| 4.1 Утечка и краш в `EntityDireWolf` | исправлено | `entity/EntityDireWolf.java` |
+| 4.2 Нестабильные entity ID | частично: добавлен конфиг «Entity Ids», логирование назначенных ID и fallback при конфликте | `EnderZoo.java`, `entity/MobInfo.java`, `config/Config.java` |
+| 4.3 Модификаторы сложности | частично: списки перенесены в поля экземпляра, очистка по `WorldEvent.Unload`, валидация значений. Значение по умолчанию `globalDifficultyModifierEnabled` **не менялось** | `spawn/MobSpawnEventHandler.java` |
+| 4.4 `MobSpawns` | исправлено | `spawn/MobSpawns.java`, `spawn/MobSpawnEventHandler.java` |
+| 4.5 OreDictionary `sand` | исправлено | `EnderZoo.java` |
+| 4.6 Reflection в крипере | исправлено (кэш + защита от мгновенного взрыва) | `entity/EntityConcussionCreeper.java` |
+| 4.7 `TeleportHelper` | исправлено (RNG мира, симметричное смещение по Y) | `entity/TeleportHelper.java` |
+| 4.8 Ведьма: дубли и мёртвые ветки | исправлено | `entity/EntityWitherWitch.java` |
+| 4.9 Конфиг в `final`-полях лука | исправлено | `item/ItemGuardiansBow.java` |
+| 4.10 Мёртвый код и отладка | исправлено | `potion/*_WIP` удалены, `ClientProxy`, `EnderZoo`, `EntityPrimedCharge`, `RenderDirewolf`, `spawn/impl/AbstractBiomeFilter` |
+| 4.11 Локализация GUI конфига | исправлено (en_US, ru_RU) | `lang/en_US.lang`, `lang/ru_RU.lang` |
+| 4.12 Покрытие локалей | частично: добавлены `DireSlime`, иконка вкладки, имена секций; `tags.*` остаются только на английском | `lang/ru_RU.lang` |
+| 4.13 `mcmod.info` | исправлено | `resources/mcmod.info` |
+| 4.14 Мусорные текстуры | частично: удалён каталог `New folder`; `blockStructureMarker.png`/`itemStructureTool.png` оставлены | `resources/.../textures/blocks` |
+| 4.17 `EntityEnderminy.NAME` | исправлено | `entity/EntityEnderminy.java` |
+| 4.18 XXE в парсере XML | исправлено | `config/SpawnConfigParser.java` |
+| 4.19 «Дырки» в WAILA-описаниях | исправлено | `waila/WailaCompat.java` |
+| 4.15, 4.16, 4.20 (meta предмета, `setPosition`, валидация всего конфига) | не исправлено, требует отдельного решения | — |
+
+Проверить сборкой в песочнице не удалось (нет JDK и доступа к GTNH Nexus) — синтаксис всех файлов
+проверен парсером Java-грамматики, но `spotlessCheck`/компиляция должны быть прогнаны в CI.
+
+---
+
+## 1. Краткое резюме
+
+Ender Zoo — небольшой (≈9,6 тыс. строк, 82 java-файла) контент-мод для Minecraft 1.7.10 / Forge,
+добавляющий 8 мобов, 6 предметов, 3 блока-заряда, 2 зачарования, а также собственную XML-систему
+управления спавном и модификаторы сложности.
+
+**Общая оценка: код рабочий и структурно аккуратный, но это «музейный» код 2014–2019 годов.**
+Архитектура слоистая и читаемая, сборка приведена к современным конвенциям GTNH (Gradle 9.4,
+gtnhconvention 2.0.24, Spotless/Checkstyle), однако:
+
+* логика содержит несколько реальных дефектов (утечка и возможный краш в `EntityDireWolf`,
+  «мёртвые» ветки в ведьме, нестабильные entity ID);
+* есть заметный технический долг: неиспользуемый пакет `potion/`, отладочный вывод в рантайме,
+  захардкоженные побочные эффекты (OreDictionary), отсутствие тестов;
+* локализация GUI конфига фактически отсутствует (ключи `enderzoo.config.*` не определены ни в одном `.lang`).
+
+Критических (падающих на старте / портящих мир) проблем не найдено, но пункты P1 ниже стоит
+исправить до следующего релиза.
+
+---
+
+## 2. Что анализировалось и ограничения
+
+* Полный статический обзор всех 82 `.java` файлов (чтение + grep-метрики), ресурсов
+  (`lang`, `textures`, `sounds`, `mcmod.info`, `SpawnConfig_*.xml`), конфигурации сборки и CI.
+* **Сборка и тесты не запускались**: в песочнице нет JDK (`java: command not found`), а зависимости
+  тянутся с GTNH Nexus, доступ к которому закрыт. Поэтому вывод «компилируется/не компилируется»
+  в отчёте отсутствует — все замечания получены чтением кода.
+
+---
+
+## 3. Архитектура и структура
+
+### 3.1 Пакеты (файлы / строки)
+
+| Пакет | Файлов | LOC | Назначение |
+|---|---|---|---|
+| `crazypants.enderzoo` (корень) | 8 | 575 | `@Mod`-класс, прокси, `Log`, `IoUtil`, `PacketHandler`, creative tab |
+| `config` | 5 | 1443 | Forge-конфиг (848 строк), GUI конфига, парсер XML-спавна |
+| `entity` | 14 | 2961 | 8 мобов + утилиты (`EntityUtil`, `SpawnUtil`, `TeleportHelper`, `MobInfo`) |
+| `entity/ai` | 7 | 867 | кастомные AI-таски (атака в ближнем бою, верхом, стрельба) |
+| `entity/render` | 12 | 1054 | рендеры и модели |
+| `charge` | 8 | 661 | блоки-заряды + `EntityPrimedCharge` + рендер |
+| `item` | 7 | 594 | предметы, лук стражей, спавн-яйца |
+| `potion` | 4 | 444 | **неиспользуемый** WIP-код (см. 5.10) |
+| `spawn` / `spawn.impl` | 11 | 749 | XML-описания спавна, фильтры биомов/измерений |
+| `enchantment`, `vec`, `waila` | 6 | 264 | зачарования, точки, интеграция с WAILA |
+
+### 3.2 Поток инициализации
+
+```
+preInit:  иконка creative tab → Config.load() → регистрация 8 сущностей (MobInfo)
+          → предметы → блоки (по флагам) → IMC-хук для WAILA
+init:     proxy.load()  (клиент: рендеры, рендер лука)
+postInit: Enchantments.getInstance() → MobSpawns.loadSpawnConfig() → рецепты
+          → MobSpawnEventHandler (если включены модификаторы сложности)
+```
+
+Схема зрелая для 1.7.10: чистое разделение `CommonProxy`/`ClientProxy`, отсутствие mixin/AT
+(максимальная портируемость), единая точка регистрации мобов через enum `MobInfo`,
+маркерный интерфейс `IEnderZooMob` для WAILA, XML-конфиг спавна с фильтрами биомов и измерений.
+
+### 3.3 Сборка и CI
+
+* `build.gradle` — только плагин `com.gtnewhorizons.gtnhconvention`; версия, зависимости и
+  публикация задаются через `gradle.properties` (MC 1.7.10, Forge 10.13.4.1614, Java 8,
+  modern syntax отключён).
+* Зависимости: `compileOnly` на WAILA 1.19.23:api и Mobs-Info 0.5.12-GTNH:dev — корректно,
+  рантайм-зависимостей нет.
+* CI: 5 workflow, все — тонкие обёртки над `GTNewHorizons/GTNH-Actions-Workflows`
+  (`build-and-test`, `release-tags`, `optimize-images`, `label-test*`). Собственных тестов нет,
+  `build-and-test` фактически = «компилируется + нет отчётов об ошибках».
+* `jitpack.yml` присутствует (сборка через JitPack), `usesMavenPublishing = true`.
+
+Вывод: инфраструктура в порядке и соответствует экосистеме GTNH; слабое место — полное
+отсутствие автотестов на самую «умную» часть мода (парсер XML, конфиг, математика сложности).
+
+---
+
+## 4. Ключевые находки (по приоритету)
+
+### P1 — дефекты, которые стоит исправить до релиза
+
+**4.1. `EntityDireWolf`: статический список, наполняемый из конструктора**
+`entity/EntityDireWolf.java:232-245`
+
+```java
+public static ArrayList<String> collarNames = new ArrayList<String>();
+{                                   // ← НЕ static: инициализатор экземпляра
+    count = Integer.parseInt(StatCollector.translateToLocal("entity.enderzoo.DireWolf.tags.count"));
+    for (; count > 0; count--) collarNames.add(new String(...));
+}
+```
+
+Последствия:
+1. Каждый созданный волк добавляет ещё 17 строк в **общий статический** список → линейный рост
+   памяти за сессию и 17 бесполезных аллокаций на каждый спавн.
+2. `dropRareDrop` (`:251`) вызывает `rand.nextInt(collarNames.size())` без проверки на 0 —
+   при пустом списке (нет ключа локализации / ошибка парсинга) это `IllegalArgumentException`
+   прямо в момент смерти моба.
+3. `Integer.parseInt(translateToLocal(...))` (`:237`) выполняется в конструкторе: если ключ не
+   переведён (например, на стороне, где `.lang` не загружен), прилетает `NumberFormatException`
+   → сущность вообще не сможет появиться.
+4. `new String(String)` — лишняя копия (мелочь, но симптом).
+
+Рекомендация: ленивая статическая инициализация с кэшем, `try/catch` вокруг `parseInt` с
+fallback-списком, проверка `collarNames.isEmpty()`, `worldObj.rand` вместо `rand`.
+
+**4.2. Нестабильные ID сущностей**
+`EnderZoo.java:120-127`
+
+```java
+int entityID = EntityRegistry.findGlobalUniqueEntityId();
+EntityRegistry.registerGlobalEntityID(mob.getClz(), mob.getName(), entityID, bg, fg);
+EntityRegistry.registerModEntity(mob.getClz(), mob.getName(), entityID, this, 64, 3, true);
+```
+
+* ID выдаётся «первым свободным» при каждом запуске и зависит от порядка загрузки модов:
+  любой добавленный/удалённый мод в сборке сдвигает номера. Для уже созданного мира это означает
+  смену ID → мобы в чанках могут стать «чужими»/исчезнуть, ломаются данные о спавне.
+* Пул, из которого FML выдаёт ID (`EntityRegistry.availableIndicies`), ограничен значениями 1–254,
+  поэтому «штатные» автоматические ID всегда в этом диапазоне; фиксированный ID тоже должен быть
+  в нём (0 и 255 зарезервированы).
+* Глобальный ID используется и как mod-entity id (слот в таблице мода) — технически работает,
+  но не по конвенции и затрудняет диагностику.
+* В лог ничего не пишется, поэтому в случае конфликта ID разбираться нечем.
+
+Рекомендация: фиксированные ID из конфига (как принято в GTNH-модах) либо, минимум,
+`Log.info` с фактически выданными ID и предупреждение о смене таблицы.
+
+**4.3. Глобальный модификатор сложности по умолчанию включён и трогает чужих мобов**
+`config/Config.java` (`globalDifficultyModifierEnabled = true`),
+`spawn/MobSpawnEventHandler.java:36-140`
+
+* Мод по умолчанию меняет `maxHealth` и `attackDamage` **всех** `IMob` в мире — включая мобов
+  других модов и боссов. В сборке это почти гарантированный источник конфликтов и баг-репортов
+  «моб X умер не с тем количеством HP».
+* Реализация через `EntityJoinWorldEvent` + отложенное применение на `ServerTickEvent.END`
+  (`toApplyEZ` / `toApplyOthers`) корректна, но списки **статические** (`:40-41`) и не очищаются
+  при выгрузке мира: ссылки на сущности живут до следующего тика, а при смене мира/перезапуске
+  в одном JVM возможны «залипшие» объекты.
+* Маркер применённых модификаторов пишется в `entity.getEntityData()` — при повторном заходе
+  в мир (повторный `EntityJoinWorldEvent`) повторного применения не будет, это плюс.
+* `addjustBaseHealth` (`:150`) меняет базу атрибута, но не пересчитывает `getMaxHealth()` у
+  уже заспавненных мобов других модов с модификаторами брони/зелий — поведение непредсказуемо.
+
+Рекомендация: `globalDifficultyModifierEnabled = false` по умолчанию; применять только к
+мобам из whitelist/без неймспейса чужого мода; списки сделать полями экземпляра и очищать по
+`WorldEvent.Unload`.
+
+### P2 — заметный технический долг и потенциальные баги
+
+**4.4. `MobSpawns`: неидемпотентная загрузка и «мёртвые» записи**
+`spawn/MobSpawns.java:19, 40-52`
+
+* `PRINT_DETAIL` — `static final`, снятый при загрузке класса: после перезагрузки конфига
+  (`OnConfigChangedEvent`) значение не обновится.
+* `spawnEntries.add(entry)` (`:45`) выполняется **до** проверки, что моб зарегистрирован
+  (`:50-52`) — в списке остаются записи, по которым нечего удалять/добавлять, а
+  `MobSpawnEventHandler.onCheckSpawn` всё равно их перебирает.
+* `loadSpawnConfig()` вызывается из `postInit` и (при перезагрузке конфига) может вызваться
+  повторно — список не очищается, записи дублируются.
+* Сам `onCheckSpawn` — линейный проход по всем записям на **каждую** попытку спавна любого моба
+  мира и сравнение строк. На больших сборках это лишняя нагрузка; стоит сделать `Map<String, List<ISpawnEntry>>`.
+
+**4.5. Загрязнение OreDictionary**
+`EnderZoo.java:155, 171, 187` — `OreDictionary.registerOre("sand", <ванильный песок>)`
+вызывается внутри `addRecipes()` при каждом включённом заряде (то есть до трёх раз) и только
+при отсутствии `dreamcraft`. Это глобальный побочный эффект, влияющий на рецепты **всех** модов;
+должно быть однократным и, желательно, под флагом конфига.
+
+**4.6. Reflection на ванильных полях крипера**
+`entity/EntityConcussionCreeper.java:29-35` — `ReflectionHelper.findField(EntityCreeper.class,
+"timeSinceIgnited", "field_70833_d")` выполняется **в конструкторе каждой** сущности: дорого и
+хрупко (ломается при смене маппингов/других ядрах). При неудаче моб просто не взрывается —
+без внятной диагностики игроку. Кэшируйте `Field` в статике один раз, при ошибке логируйте
+`Log.error` один раз и отключайте поведение явно.
+
+**4.7. `TeleportHelper`: общий `Random` и смещённое распределение**
+`entity/TeleportHelper.java:16, 20`
+
+```java
+private static Random rand = new Random();                       // общий на весь мод
+double d1 = entity.posY + rand.nextInt(distance + 1) - distance / 2;
+```
+* `Random` не привязан к `worldObj.rand` → недетерминизм и потенциальные проблемы при
+  многопоточных вызовах (несколько измерений/асинхронные моды).
+* По Y распределение смещено вверх: `0..distance` минус `distance/2`.
+* `EntityConcussionCreeper:68-70` крутит до 20 попыток телепорта **для каждой** живой сущности
+  в кубе ±`explosionRange`, каждый раз строя/проверяя `AxisAlignedBB` — заметный выброс нагрузки
+  в момент взрыва в толпе.
+
+**4.8. Ведьма: дубли и «мёртвые» ветки**
+`entity/EntityWitherWitch.java`
+
+* `:66-67` — `tasks.addTask(1, new EntityAISwimming(this))` добавлен дважды.
+* `:108` — `int numDrops = rand.nextInt(1) + 1;` → всегда 1 (вероятно, задумывалось `nextInt(2)`).
+* `:256-257` — `rand.nextInt(maxCats + 1)` с последующим `Math.max(..., minCats)` даёт
+  смещённое к минимуму распределение (не баг, но не то, что обычно ожидают от min/max в конфиге).
+* `:266` — `return` вместо `continue` в цикле спавна котов: при неудачном поиске места
+  спавн остальных котов прекращается.
+
+**4.9. Конфиг, «замороженный» в объектах**
+`item/ItemGuardiansBow.java:34-37` — параметры лука (`drawTime`, `damageBonus`, `forceMultiplier`,
+`fovMultiplier`) копируются в `final`-поля при создании предмета: изменения в GUI конфига
+применятся только после перезапуска. Аналогично `EntityDireSlime.SlimeConf` и `MobInfo.VALUES`
+фиксируют значения на момент инициализации класса (работает, пока `Config.load()` идёт раньше —
+это неявная и хрупкая зависимость от порядка статической инициализации).
+
+**4.10. Мёртвый код и отладка**
+
+* Пакет `potion/`: три WIP-класса (`ItemPotionEZ_WIP`, `EntityPotionEZ_WIP`,
+  `RenderPotionEntity_WIP`) нигде не регистрируются — единственное упоминание
+  закомментировано в `ClientProxy.java:71`. Удалить или довести до рабочего состояния.
+  Четвёртый файл пакета, `BrewingUtil`, наоборот, активно используется ведьмой
+  (`EntityWitherWitch.java:46-47, 172-184`) и должен остаться.
+* Закомментированный отладочный спам `EnderZoo.java:95-110` (8× `System.err.println`).
+* `System.out.println` в рантайме: `charge/EntityPrimedCharge.java:67`,
+  `entity/render/RenderDirewolf.java:32` (внутри `if (debugCounter == 4)` — заодно пересоздаёт
+  модель на лету), `spawn/MobSpawns.java` (`printBiomeNames`) → использовать `Log`.
+* `DebugUtil` — включённый по коду механизм отладки, но `setEnabled(true)` закомментирован;
+  фактически не используется.
+
+### P3 — мелочи, совместимость, косметика
+
+| # | Где | Что |
+|---|---|---|
+| 4.11 | `GuiConfigFactoryEnderZoo.java:26-38` + все `.lang` | Ключи `enderzoo.config.title` и `enderzoo.config.<section>` **не определены ни в одном** языке → в GUI конфига сырые ключи. Описания опций (`config.get*` comment) не локализованы вообще. |
+| 4.12 | `lang/` | Покрытие: `en_US` 44 ключа, `zh_CN` 43, `ru_RU` 24, `de_DE` 23, `fr_*` ~25, `pt_BR` 8. В `ru_RU` отсутствуют `entity.enderzoo.DireSlime.name`, `item.enderZooIcon.name`, все `DireWolf.tags.*`. WAILA-описания есть только у 4 мобов из 8. |
+| 4.13 | `resources/mcmod.info` | Устаревшие метаданные: `url = https://www.enderio.com`, `description = More Mobs`, один автор, нет `dependencies`. |
+| 4.14 | `textures/blocks/New folder/` | Каталог с пробелом в имени и 3 неиспользуемыми PNG; также не используются `blockStructureMarker.png`, `itemStructureTool.png`. |
+| 4.15 | `item/ItemSpawnEgg.java:62-90` | Meta предмета = `ordinal()` из `MobInfo` — при переупорядочивании enum сломается совместимость сохранений. |
+| 4.16 | `entity/EntityDireWolf.java:264-272` | Ручной пересчёт `boundingBox` в `setPosition` — легко разъедется при смене модели. |
+| 4.17 | `entity/EntityEnderminy.java:38` | `public static String NAME` (не `final`) — глобально изменяемое состояние. |
+| 4.18 | `config/SpawnConfigParser.java:56-66` | `SAXParserFactory` без защиты от XXE/DTD (файлы локальные, риск низкий, но `setFeature`-гард стоит добавить). |
+| 4.19 | `waila/WailaCompat.java:50-56` | Цикл по `desc.N` останавливается на первом пропуске — «дырки» в нумерации молча обрезают подсказку. |
+| 4.20 | `config/Config.java` | 848 строк, 158 обращений `config.get*`, значения по умолчанию магическими числами, нет валидации (отрицательные/ >1 вероятности, нулевые размеры групп) — опечатка в конфиге даёт странное поведение вместо ошибки. |
+
+---
+
+## 5. Что сделано хорошо
+
+* Чистое разделение слоёв и предсказуемая точка входа; мобы однотипно описываются `MobInfo`.
+* Никаких mixin/access transformer → мод переносим и не конфликтует с ядрами.
+* XML-система спавна (core/user, фильтры биомов и измерений, `remove`-записи) — сильная фича,
+  редко встречающаяся у моб-модов; парсер аккуратно отделён от модели.
+* Собственные AI-таски вместо копипасты ванильных, единый `Log`, `IoUtil` для чтения ресурсов.
+* Сборка на современных конвенциях GTNH, Spotless/Checkstyle включены, зависимости `compileOnly`.
+
+---
+
+## 6. План работ (предложение)
+
+### Быстрые победы (≈0,5–1 день, низкий риск)
+1. `EntityDireWolf`: вынести `collarNames` в ленивую статику, защитить `parseInt` и `nextInt`.
+2. `EntityWitherWitch`: убрать дубль `EntityAISwimming`, исправить `nextInt(1)`, `return`→`continue`.
+3. Удалить пакет `potion/` (или пометить `@Deprecated` и вынести в отдельную ветку), убрать
+   `System.out.println`, закомментированный спам в `EnderZoo.java`.
+4. Добавить ключи `enderzoo.config.*` в `en_US` (и `ru_RU`), дописать недостающие имена мобов.
+5. Обновить `mcmod.info`; удалить `textures/blocks/New folder` и неиспользуемые PNG.
+
+### Средний приоритет (2–4 дня)
+6. Стабильные ID сущностей из конфига + логирование выданных ID и предупреждение о миграции.
+7. `MobSpawns`: идемпотентная перезагрузка (очистка списка, валидация до добавления),
+   индекс `Map<String, List<ISpawnEntry>>`, `PRINT_DETAIL` читать из конфига в момент вызова.
+8. `globalDifficultyModifierEnabled = false` по умолчанию + whitelist/blacklist мобов;
+   списки `toApply*` — поля экземпляра, очистка по `WorldEvent.Unload`.
+9. Кэшировать `Field` в `EntityConcussionCreeper`; ограничить число попыток телепорта,
+   перейти на `worldObj.rand`, выровнять распределение по Y.
+10. Однократная регистрация `sand` в OreDictionary (и только если мод действительно этого требует).
+11. Валидация значений конфига (clamp/`Log.warn`).
+
+### Крупнее (1–2 недели)
+12. Юнит-тесты (JUnit через gtnhconvention): `SpawnConfigParser` (корректный/битый XML,
+    merge core+user, `remove`), математика модификаторов сложности, `SlimeConf`.
+13. Генерация конфига из описаний (аннотации/таблица) вместо 848 строк ручных геттеров;
+    авто-локализация описаний опций.
+14. Прогон `runServer` в CI (headless) как smoke-тест инициализации мода — ловит большинство
+    крашей вроде `4.1`.
+
+---
+
+## 7. Приложение: метрики
+
+| Метрика | Значение |
+|---|---|
+| Java-файлов / строк | 82 / 9 612 |
+| Крупнейшие классы | `Config` 848, `EntityEnderminy` 463, `EntityFallenKnight` 455, `SpawnConfigParser` 440 |
+| Мобы | 8 (`Enderminy`, `ConcussionCreeper`, `FallenKnight`, `FallenMount`, `WitherWitch`, `WitherCat`, `DireWolf`, `DireSlime`) |
+| Предметы / блоки / зачарования | 6 / 3 / 2 |
+| Опций конфига | ≈158 обращений `config.get*` |
+| Ресурсы | 34 PNG (100 KB), 6 OGG (132 KB), 7 `.lang` |
+| Тесты | отсутствуют |
+| `catch (Exception …)` | 14 (в основном с `printStackTrace`) |
+| TODO/FIXME/WIP | 2 реальных (`EntityWitherCat:307`, пакет `potion`) |

@@ -19,6 +19,8 @@ public class WailaCompat implements IWailaEntityProvider {
 
     private static final WailaCompat INSTANCE = new WailaCompat();
 
+    private static final int MAX_DESC_LINES = 16;
+
     public static void load(IWailaRegistrar registrar) {
         registrar.registerBodyProvider(INSTANCE, IEnderZooMob.class);
     }
@@ -38,10 +40,18 @@ public class WailaCompat implements IWailaEntityProvider {
     public List<String> getWailaBody(Entity entity, List<String> currenttip, IWailaEntityAccessor accessor,
             IWailaConfigHandler config) {
         String name = EntityList.getEntityString(entity);
+        if (name == null) {
+            return currenttip;
+        }
         String locKey = "entity." + name + ".desc.";
-        String loc = null;
-        for (int line = 1; !(loc = StatCollector.translateToLocal(locKey + line)).equals(locKey + line); line++) {
-            currenttip.add(loc);
+        // Scan a fixed range instead of stopping at the first missing index, so a gap in the numbering does not cut
+        // off the remaining lines of the tooltip
+        for (int line = 1; line <= MAX_DESC_LINES; line++) {
+            String key = locKey + line;
+            String loc = StatCollector.translateToLocal(key);
+            if (!key.equals(loc)) {
+                currenttip.add(loc);
+            }
         }
         return currenttip;
     }

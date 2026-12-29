@@ -188,6 +188,16 @@ public final class Config {
 
     public static boolean useAltWitherPotionEffectMask = false;
 
+    public static final Section sectionEntityIds = new Section("Entity Ids", "entityIds");
+    public static int enderminyEntityId = -1;
+    public static int concussionCreeperEntityId = -1;
+    public static int fallenKnightEntityId = -1;
+    public static int fallenMountEntityId = -1;
+    public static int witherWitchEntityId = -1;
+    public static int witherCatEntityId = -1;
+    public static int direWolfEntityId = -1;
+    public static int direSlimeEntityId = -1;
+
     public static void load(FMLPreInitializationEvent event) {
 
         FMLCommonHandler.instance().bus().register(new Config());
@@ -841,6 +851,27 @@ public final class Config {
                 useAltWitherPotionEffectMask,
                 "Set this to true if the wither effect is conflicting with another potion (e.g. leaping)");
 
+        enderminyEntityId = getEntityId(config, "enderminyEntityId", enderminyEntityId);
+        concussionCreeperEntityId = getEntityId(config, "concussionCreeperEntityId", concussionCreeperEntityId);
+        fallenKnightEntityId = getEntityId(config, "fallenKnightEntityId", fallenKnightEntityId);
+        fallenMountEntityId = getEntityId(config, "fallenMountEntityId", fallenMountEntityId);
+        witherWitchEntityId = getEntityId(config, "witherWitchEntityId", witherWitchEntityId);
+        witherCatEntityId = getEntityId(config, "witherCatEntityId", witherCatEntityId);
+        direWolfEntityId = getEntityId(config, "direWolfEntityId", direWolfEntityId);
+        direSlimeEntityId = getEntityId(config, "direSlimeEntityId", direSlimeEntityId);
+
+    }
+
+    private static int getEntityId(Configuration config, String name, int def) {
+        return config
+                .get(
+                        sectionEntityIds.name,
+                        name,
+                        def,
+                        "The entity id used to register this mob with Minecraft. -1 assigns the first free id on "
+                                + "every startup, which can change whenever the mod list changes and may invalidate "
+                                + "existing mobs in a world. Set a fixed, unique id (1-254) to keep it stable.")
+                .setMinValue(-1).getInt(def);
     }
 
     private Config() {}

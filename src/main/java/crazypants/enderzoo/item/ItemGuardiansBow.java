@@ -31,10 +31,23 @@ public class ItemGuardiansBow extends ItemBow {
     @SideOnly(Side.CLIENT)
     private IIcon[] iconArray;
 
-    private final int drawTime = Config.guardiansBowDrawTime;
-    private final float damageBonus = Config.guardiansBowDamageBonus;
-    private final float forceMultiplier = Config.guardiansBowForceMultiplier;
-    private final float fovMultiplier = Config.guardiansBowFovMultiplier;
+    // Read the config on use instead of copying it into final fields, so changes made in the config gui are applied
+    // without a restart
+    private static int getDrawTime() {
+        return Math.max(1, Config.guardiansBowDrawTime);
+    }
+
+    private static float getDamageBonus() {
+        return Config.guardiansBowDamageBonus;
+    }
+
+    private static float getForceMultiplier() {
+        return Config.guardiansBowForceMultiplier;
+    }
+
+    private static float getFovMultiplier() {
+        return Config.guardiansBowFovMultiplier;
+    }
 
     public static ItemGuardiansBow create() {
         ItemGuardiansBow res = new ItemGuardiansBow();
@@ -63,7 +76,7 @@ public class ItemGuardiansBow extends ItemBow {
                 || EnchantmentHelper.getEnchantmentLevel(Enchantment.infinity.effectId, stack) > 0;
         if (infiniteArrows || player.inventory.hasItem(Items.arrow)) {
 
-            float force = drawDuration / (float) drawTime;
+            float force = drawDuration / (float) getDrawTime();
             force = (force * force + force * 2.0F) / 3.0F;
 
             if (force < 0.2D) {
@@ -73,12 +86,12 @@ public class ItemGuardiansBow extends ItemBow {
                 force = 1.0F;
             }
 
-            EntityArrow entityarrow = new EntityArrow(world, player, force * forceMultiplier);
+            EntityArrow entityarrow = new EntityArrow(world, player, force * getForceMultiplier());
             if (force == 1.0F) {
                 entityarrow.setIsCritical(true);
             }
 
-            entityarrow.setDamage(entityarrow.getDamage() + damageBonus);
+            entityarrow.setDamage(entityarrow.getDamage() + getDamageBonus());
 
             int powerLevel = EnchantmentHelper.getEnchantmentLevel(Enchantment.power.effectId, stack);
             if (powerLevel > 0) {
@@ -136,9 +149,9 @@ public class ItemGuardiansBow extends ItemBow {
         if (usingItem == null) {
             return iicon;
         }
-        if (useTime >= drawTime - 2) {
+        if (useTime >= getDrawTime() - 2) {
             iicon = EnderZoo.itemGuardiansBow.getItemIconForUseDuration(2);
-        } else if (useTime > drawTime * 2 / 3f) {
+        } else if (useTime > getDrawTime() * 2 / 3f) {
             iicon = EnderZoo.itemGuardiansBow.getItemIconForUseDuration(1);
         } else if (useTime > 0) {
             iicon = EnderZoo.itemGuardiansBow.getItemIconForUseDuration(0);
@@ -193,14 +206,14 @@ public class ItemGuardiansBow extends ItemBow {
             }
 
             int drawDuration = getMaxItemUseDuration(currentItem) - fovEvt.entity.getItemInUseCount();
-            float ratio = drawDuration / (float) drawTime;
+            float ratio = drawDuration / (float) getDrawTime();
 
             if (ratio > 1.0F) {
                 ratio = 1.0F;
             } else {
                 ratio *= ratio;
             }
-            fovEvt.newfov = (1.0F - ratio * fovMultiplier);
+            fovEvt.newfov = (1.0F - ratio * getFovMultiplier());
 
         }
 

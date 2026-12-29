@@ -23,6 +23,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
+import crazypants.enderzoo.Log;
 import crazypants.enderzoo.config.Config;
 import crazypants.enderzoo.entity.ai.EntityAIAttackOnCollideAggressive;
 import crazypants.enderzoo.entity.ai.EntityAINearestAttackableTargetBounded;
@@ -229,27 +230,55 @@ public class EntityDireWolf extends EntityMob implements IEnderZooMob {
         }
     }
 
-    public static ArrayList<String> collarNames = new ArrayList<String>();
-    {
-        int count;
+    private static final int MAX_COLLAR_NAMES = 64;
+    private static final String COLLAR_NAME_KEY_PREFIX = "entity.enderzoo.DireWolf.tags.";
 
-        // Read collar names count
-        count = Integer.parseInt(StatCollector.translateToLocal("entity.enderzoo.DireWolf.tags.count"));
-        // Loop through filling up with collar names
-        for (; count > 0; count--) {
-            collarNames.add(
-                    new String(
-                            StatCollector
-                                    .translateToLocal("entity.enderzoo.DireWolf.tags." + Integer.toString(count))));
+    private static List<String> collarNames;
+
+    /**
+     * Collar names are read from the lang file once and cached. This used to be done in an instance initializer, which
+     * appended the names of every single spawned wolf to a shared static list.
+     */
+    public static List<String> getCollarNames() {
+        if (collarNames == null) {
+            collarNames = loadCollarNames();
         }
+        return collarNames;
+    }
+
+    private static List<String> loadCollarNames() {
+        List<String> names = new ArrayList<String>(MAX_COLLAR_NAMES);
+        String countKey = COLLAR_NAME_KEY_PREFIX + "count";
+        String countValue = StatCollector.translateToLocal(countKey);
+        if (countKey.equals(countValue)) {
+            return names;
+        }
+        int count;
+        try {
+            count = Integer.parseInt(countValue.trim());
+        } catch (NumberFormatException e) {
+            Log.warn("Could not parse the number of Dire Wolf collar names from '" + countValue + "'");
+            return names;
+        }
+        count = Math.min(Math.max(count, 0), MAX_COLLAR_NAMES);
+        for (int i = 1; i <= count; i++) {
+            String key = COLLAR_NAME_KEY_PREFIX + i;
+            String name = StatCollector.translateToLocal(key);
+            if (!key.equals(name)) {
+                names.add(name);
+            }
+        }
+        return names;
     }
 
     /// Called 2.5% of the time when this entity is killed. 20% chance that superRare == 1, otherwise superRare == 0.
     @Override
     protected void dropRareDrop(int superRare) {
         ItemStack collar = new ItemStack(Items.name_tag, 1);
-        int messageId = rand.nextInt(collarNames.size());
-        collar.setStackDisplayName(collarNames.get(messageId));
+        List<String> names = getCollarNames();
+        if (!names.isEmpty()) {
+            collar.setStackDisplayName(names.get(rand.nextInt(names.size())));
+        }
         this.entityDropItem(collar, 1.0F);
     }
 

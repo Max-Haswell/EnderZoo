@@ -2,15 +2,15 @@
 {
   "modid": "${modId}",
   "name": "${modName}",
-  "description": "More Mobs",
+  "description": "Adds new mobs, items, blocks, enchantments and charges to the game",
   "version": "${modVersion}",
   "mcversion": "${minecraftVersion}",
-  "url": "https://www.enderio.com",
+  "url": "https://github.com/GTNewHorizons/EnderZoo",
   "updateUrl": "",
   "authors": [
     "crazypants"
   ],
-  "credits": "By CrazyPants",
+  "credits": "By CrazyPants, maintained by the GTNewHorizons team",
   "logoFile": "",
   "screenshots": [
   ],

@@ -14,8 +14,6 @@ public class RenderDirewolf extends RenderLiving {
     // private static final ResourceLocation wolfTextures = new ResourceLocation("enderzoo:entity/dire_wolf.png");
     private ResourceLocation wolfTextures = new ResourceLocation("enderzoo:entity/dire_wolf.png");
 
-    private int debugCounter = 0;
-
     public RenderDirewolf() {
         super(new ModelDireWolf(), 0.5f);
         // setRenderPassModel(renderpassModel);
@@ -27,12 +25,6 @@ public class RenderDirewolf extends RenderLiving {
 
     @Override
     protected void preRenderCallback(EntityLivingBase entity, float partialTick) {
-
-        if (debugCounter == 4) {
-            System.out.println("RenderDirewolf.preRenderCallback: ");
-            mainModel = new ModelDireWolf();
-            debugCounter++;
-        }
 
         float scale = 1.25f;
         GL11.glPushMatrix();

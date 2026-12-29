@@ -57,3 +57,19 @@ tile.blockConfusingCharge.name=Confusing Charge
 tile.blockEnderCharge.name=Ender Charge
 tile.blockConcussionCharge.name=Concussion Charge
 
+//Config gui
+enderzoo.config.title=Ender Zoo
+enderzoo.config.difficulty=Difficulty
+enderzoo.config.enderminy=Enderminy
+enderzoo.config.concussionCreeper=Concussion Creeper
+enderzoo.config.fallenKnight=Fallen Knight
+enderzoo.config.fallenMount=Fallen Mount
+enderzoo.config.witherWitch=Wither Witch
+enderzoo.config.witherCat=Wither Cat
+enderzoo.config.direWolf=Dire Wolf
+enderzoo.config.direSlime=Dire Slime
+enderzoo.config.enchantments=Enchantments
+enderzoo.config.charges=Charges
+enderzoo.config.guardian=Guardian
+enderzoo.config.debug=Debug
+enderzoo.config.entityIds=Entity Ids

@@ -48,6 +48,9 @@ public class EnderZoo {
     public static final String MOD_NAME = "Ender Zoo";
     public static final String VERSION = "GRADLETOKEN_VERSION";
 
+    /** FML reserves the entity ids 1-254 for global registrations */
+    private static final int MAX_ENTITY_ID = 255;
+
     @Instance(MODID)
     public static EnderZoo instance;
 
@@ -92,24 +95,6 @@ public class EnderZoo {
             blockConcussionCharge = BlockConcussionCharge.create();
         }
 
-        // System.err.println("EnderZoo.preInit: DEBUG
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-        // System.err.println("EnderZoo.preInit: DEBUG
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-        // System.err.println("EnderZoo.preInit: DEBUG
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-        // System.err.println("EnderZoo.preInit: DEBUG
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-        // System.err.println("EnderZoo.preInit: DEBUG
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-        // System.err.println("EnderZoo.preInit: DEBUG
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-        // System.err.println("EnderZoo.preInit: DEBUG
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-        // System.err.println("EnderZoo.preInit: DEBUG
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-        // DebugUtil.instance.setEnabled(true);
-
         FMLInterModComms.sendMessage("Waila", "register", "crazypants.enderzoo.waila.WailaCompat.load");
     }
 
@@ -117,7 +102,45 @@ public class EnderZoo {
         if (!mob.isEnabled()) {
             return;
         }
+
+        // FML only hands out ids 1-254, so anything outside of that range cannot be used as a fixed id
+        int configuredId = mob.getConfiguredEntityId();
+        if (configuredId > 0) {
+            if (configuredId >= MAX_ENTITY_ID) {
+                Log.warn(
+                        "The configured entity id "
+                                + configuredId
+                                + " for "
+                                + mob.getName()
+                                + " is outside of the usable range (1-254) and will be ignored");
+            } else {
+                try {
+                    doRegisterEntity(mob, configuredId);
+                    Log.info("Registered " + mob.getName() + " with the configured entity id " + configuredId);
+                    return;
+                } catch (IllegalArgumentException e) {
+                    Log.error(
+                            "The configured entity id "
+                                    + configuredId
+                                    + " for "
+                                    + mob.getName()
+                                    + " is already in use, falling back to an automatically assigned id: "
+                                    + e);
+                }
+            }
+        }
+
         int entityID = EntityRegistry.findGlobalUniqueEntityId();
+        doRegisterEntity(mob, entityID);
+        Log.info(
+                "Registered "
+                        + mob.getName()
+                        + " with the automatically assigned entity id "
+                        + entityID
+                        + ". Set its entity id in the config to keep the id stable across mod list changes.");
+    }
+
+    private void doRegisterEntity(MobInfo mob, int entityID) {
         EntityRegistry.registerGlobalEntityID(
                 mob.getClz(),
                 mob.getName(),
@@ -151,8 +174,12 @@ public class EnderZoo {
 
     private void addRecipes() {
         if (!Loader.isModLoaded("dreamcraft")) {
-            if (Config.confusingChargeEnabled) {
+            if (Config.confusingChargeEnabled || Config.enderChargeEnabled || Config.concussionChargeEnabled) {
+                // Vanilla sand is not part of the ore dictionary, but the charge recipes below use the "sand" entry.
+                // Register it once (and only if one of those recipes will actually be added) instead of on every recipe.
                 OreDictionary.registerOre("sand", new ItemStack(Blocks.sand, 1, OreDictionary.WILDCARD_VALUE));
+            }
+            if (Config.confusingChargeEnabled) {
                 ItemStack cc = new ItemStack(blockConfusingCharge);
                 GameRegistry.addRecipe(
                         new ShapedOreRecipe(
@@ -168,7 +195,6 @@ public class EnderZoo {
                                 Items.gunpowder));
             }
             if (Config.enderChargeEnabled) {
-                OreDictionary.registerOre("sand", new ItemStack(Blocks.sand, 1, OreDictionary.WILDCARD_VALUE));
                 ItemStack cc = new ItemStack(blockEnderCharge);
                 GameRegistry.addRecipe(
                         new ShapedOreRecipe(
@@ -184,7 +210,6 @@ public class EnderZoo {
                                 Items.gunpowder));
             }
             if (Config.concussionChargeEnabled) {
-                OreDictionary.registerOre("sand", new ItemStack(Blocks.sand, 1, OreDictionary.WILDCARD_VALUE));
                 ItemStack cc = new ItemStack(blockConcussionCharge);
                 GameRegistry.addRecipe(
                         new ShapedOreRecipe(

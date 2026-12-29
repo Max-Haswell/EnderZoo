@@ -63,10 +63,6 @@ public class EntityPrimedCharge extends Entity {
     @Override
     public void onUpdate() {
 
-        if (worldObj.isRemote && isDead) {
-            System.out.println("EntityPrimedCharge.onUpdate: Dead");
-        }
-
         prevPosX = posX;
         prevPosY = posY;
         prevPosZ = posZ;

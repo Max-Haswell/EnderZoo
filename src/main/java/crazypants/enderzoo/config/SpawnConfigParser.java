@@ -59,12 +59,23 @@ public class SpawnConfigParser extends DefaultHandler {
 
         SAXParserFactory spf = SAXParserFactory.newInstance();
         spf.setNamespaceAware(true);
+        // The config files are local, but they are user editable - do not resolve external entities
+        trySetFeature(spf, "http://xml.org/sax/features/external-general-entities", false);
+        trySetFeature(spf, "http://xml.org/sax/features/external-parameter-entities", false);
         SAXParser saxParser = spf.newSAXParser();
         XMLReader xmlReader = saxParser.getXMLReader();
         xmlReader.setContentHandler(parser);
         xmlReader.parse(is);
 
         return parser.getResult();
+    }
+
+    private static void trySetFeature(SAXParserFactory factory, String feature, boolean value) {
+        try {
+            factory.setFeature(feature, value);
+        } catch (Exception e) {
+            Log.warn("Could not set XML parser feature " + feature + ": " + e);
+        }
     }
 
     // ----------------------- Parser -----------------------------------------------------

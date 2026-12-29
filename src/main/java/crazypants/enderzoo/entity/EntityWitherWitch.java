@@ -64,7 +64,6 @@ public class EntityWitherWitch extends EntityMob implements IRangedAttackMob, IE
         super(world);
         rangedAttackAI = new EntityAIRangedAttack(this, 1, 60, 10);
         tasks.addTask(1, new EntityAISwimming(this));
-        tasks.addTask(1, new EntityAISwimming(this));
         tasks.addTask(2, rangedAttackAI);
         tasks.addTask(2, new EntityAIWander(this, 1.0D));
         tasks.addTask(3, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
@@ -105,7 +104,8 @@ public class EntityWitherWitch extends EntityMob implements IRangedAttackMob, IE
 
     @Override
     protected void dropFewItems(boolean hitByPlayer, int lootingLevel) {
-        int numDrops = rand.nextInt(1) + 1;
+        // One or two drops, plus looting. This used to be rand.nextInt(1) + 1, which is always exactly one stack
+        int numDrops = rand.nextInt(2) + 1;
         if (lootingLevel > 0) {
             numDrops += rand.nextInt(lootingLevel + 1);
         }
@@ -262,9 +262,8 @@ public class EntityWitherWitch extends EntityMob implements IRangedAttackMob, IE
             Point3i spawnLoc = new Point3i();
             if (SpawnUtil.findClearGround(worldObj, startPoint, spawnLoc, 2, 10, true)) {
                 spawnCat(spawnLoc);
-            } else {
-                return;
             }
+            // Keep trying the remaining cats instead of aborting on the first spot that has no room
         }
     }
 

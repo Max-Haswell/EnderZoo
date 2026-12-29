@@ -13,11 +13,23 @@ import net.minecraftforge.event.entity.living.EnderTeleportEvent;
 public class TeleportHelper {
 
     private static final int DEFAULT_RND_TP_DISTANCE = 16;
-    private static Random rand = new Random();
+
+    /**
+     * Uses the random of the entity's world (instead of a shared static one) so teleports stay in sync with the world
+     * seed and cannot be affected by other dimensions.
+     */
+    private static Random getRandom(Entity entity) {
+        if (entity != null && entity.worldObj != null) {
+            return entity.worldObj.rand;
+        }
+        return new Random();
+    }
 
     public static boolean teleportRandomly(EntityLivingBase entity, int distance) {
+        Random rand = getRandom(entity);
         double d0 = entity.posX + (rand.nextDouble() - 0.5D) * distance;
-        double d1 = entity.posY + rand.nextInt(distance + 1) - distance / 2;
+        // Symmetric vertical offset, the old version was biased upwards for odd distances
+        double d1 = entity.posY + (rand.nextDouble() - 0.5D) * distance;
         double d2 = entity.posZ + (rand.nextDouble() - 0.5D) * distance;
         return teleportTo(entity, d0, d1, d2, false);
     }
@@ -27,6 +39,7 @@ public class TeleportHelper {
     }
 
     public static boolean teleportToEntity(EntityLivingBase entity, Entity toEntity) {
+        Random rand = getRandom(entity);
         Vec3 vec3 = Vec3.createVectorHelper(
                 entity.posX - toEntity.posX,
                 entity.boundingBox.minY + entity.height / 2.0F - toEntity.posY + toEntity.getEyeHeight(),
@@ -41,6 +54,7 @@ public class TeleportHelper {
 
     public static boolean teleportTo(EntityLivingBase entity, double x, double y, double z, boolean fireEndermanEvent) {
 
+        Random rand = getRandom(entity);
         EnderTeleportEvent event = new EnderTeleportEvent(entity, x, y, z, 0);
         if (fireEndermanEvent) {
             if (MinecraftForge.EVENT_BUS.post(event)) {

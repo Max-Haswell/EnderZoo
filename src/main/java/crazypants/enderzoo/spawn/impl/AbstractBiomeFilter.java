@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
 
+import crazypants.enderzoo.Log;
 import crazypants.enderzoo.config.Config;
 import crazypants.enderzoo.spawn.IBiomeDescriptor;
 import crazypants.enderzoo.spawn.IBiomeFilter;
@@ -39,7 +40,7 @@ public abstract class AbstractBiomeFilter implements IBiomeFilter {
         for (BiomeDictionary.Type exType : typeExcludes) {
             if (BiomeDictionary.isBiomeOfType(candidate, exType)) {
                 if (Config.spawnConfigPrintDetailedOutput) {
-                    System.out.print("Excluded " + candidate.biomeName + ", ");
+                    Log.info("Excluded " + candidate.biomeName);
                 }
                 return true;
 
@@ -48,7 +49,7 @@ public abstract class AbstractBiomeFilter implements IBiomeFilter {
         for (String exName : nameExcludes) {
             if (exName != null && exName.equals(candidate.biomeName)) {
                 if (Config.spawnConfigPrintDetailedOutput) {
-                    System.out.print("Excluded " + candidate.biomeName + ", ");
+                    Log.info("Excluded " + candidate.biomeName);
                 }
                 return true;
             }

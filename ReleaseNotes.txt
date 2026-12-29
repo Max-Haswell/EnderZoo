@@ -1,4 +1,30 @@
 -------------------------------------------
+Unreleased
+-------------------------------------------
+
+Fixes
+
+- Dire Wolves no longer append their collar names to a shared static list on every spawn, and a missing or
+  unparsable collar name list can no longer crash the entity
+- Concussion Creepers no longer explode on spawn when the vanilla creeper fuse fields cannot be found, and the
+  reflective lookup is done once instead of once per creeper
+- Entity ids can be pinned in the config (Entity Ids section) and the ids that are assigned automatically are now
+  written to the log
+- Spawn configs can be reloaded without duplicating entries, entries for unregistered mobs are no longer kept, and
+  the detailed biome output goes to the log instead of stdout
+- Difficulty modifiers are validated, and pending entities are no longer kept across world unloads
+- The "sand" ore dictionary entry is registered once instead of up to three times
+- Guardian's Bow settings are read from the config when the bow is used instead of at startup
+- Wither Witches no longer register their swim task twice, their drop count is randomised again and all of the
+  configured cats are spawned
+- Removed the unfinished potion item/entity/renderer, leftover debug output and the debug block in the renderer
+
+Localization
+
+- The config gui is now translatable and the section names are translated (en_US, ru_RU)
+- Added the missing Russian names for the Dire Slime and the creative tab icon
+
+-------------------------------------------
 Version 1.0.14
 -------------------------------------------
 

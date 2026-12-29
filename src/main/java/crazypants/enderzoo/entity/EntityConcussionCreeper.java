@@ -22,16 +22,33 @@ public class EntityConcussionCreeper extends EntityCreeper implements IEnderZooM
     public static final int EGG_BG_COL = 0x56FF8E;
     public static final int EGG_FG_COL = 0xFF0A22;
 
-    private Field fTimeSinceIgnited;
-    private Field fFuseTime;
+    private static Field fTimeSinceIgnited;
+    private static Field fFuseTime;
+    private static boolean fieldsResolved;
 
     public EntityConcussionCreeper(World world) {
         super(world);
+        resolveFields();
+    }
+
+    /**
+     * The creeper fuse state is not exposed by the vanilla class, so it has to be accessed reflectively. The lookup is
+     * done once per game session instead of once per spawned creeper.
+     */
+    private static void resolveFields() {
+        if (fieldsResolved) {
+            return;
+        }
+        fieldsResolved = true;
         try {
             fTimeSinceIgnited = ReflectionHelper.findField(EntityCreeper.class, "timeSinceIgnited", "field_70833_d");
+            fTimeSinceIgnited.setAccessible(true);
             fFuseTime = ReflectionHelper.findField(EntityCreeper.class, "fuseTime", "field_82225_f");
+            fFuseTime.setAccessible(true);
         } catch (Exception e) {
-            Log.error("Could not create ender creeper  logic as fields not found");
+            fTimeSinceIgnited = null;
+            fFuseTime = null;
+            Log.error("Could not create ender creeper logic as the creeper fuse fields could not be found: " + e);
         }
     }
 
@@ -44,11 +61,13 @@ public class EntityConcussionCreeper extends EntityCreeper implements IEnderZooM
     @Override
     public void onUpdate() {
 
-        if (isEntityAlive()) {
+        if (isEntityAlive() && fTimeSinceIgnited != null && fFuseTime != null) {
             int timeSinceIgnited = getTimeSinceIgnited();
             int fuseTime = getFuseTime();
 
-            if (timeSinceIgnited >= fuseTime - 1) {
+            // A fuse time of zero means the reflective lookup returned a bogus value. Without this guard the creeper
+            // would 'explode' on the very first tick.
+            if (fuseTime > 0 && timeSinceIgnited >= fuseTime - 1) {
                 setTimeSinceIgnited(0);
 
                 int range = Config.concussionCreeperExplosionRange;
@@ -124,7 +143,7 @@ public class EntityConcussionCreeper extends EntityCreeper implements IEnderZooM
         try {
             fTimeSinceIgnited.setInt(this, i);
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.error("Could not set the creeper fuse state: " + e);
         }
     }
 
@@ -135,7 +154,7 @@ public class EntityConcussionCreeper extends EntityCreeper implements IEnderZooM
         try {
             return fTimeSinceIgnited.getInt(this);
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.error("Could not read the creeper fuse state: " + e);
             return 0;
         }
     }
@@ -147,7 +166,7 @@ public class EntityConcussionCreeper extends EntityCreeper implements IEnderZooM
         try {
             return fFuseTime.getInt(this);
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.error("Could not read the creeper fuse time: " + e);
             return 0;
         }
     }
