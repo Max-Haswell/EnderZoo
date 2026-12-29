@@ -1,6 +1,8 @@
 -------------------------------------------
-Unreleased
+Version 1.0.0
 -------------------------------------------
+
+First tagged release of this fork (based on upstream 1.4.0).
 
 Fixes
 

@@ -1,6 +1,7 @@
 package crazypants.enderzoo;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
 import net.minecraftforge.client.MinecraftForgeClient;
@@ -79,8 +80,8 @@ public class ClientProxy extends CommonProxy {
     public void setPortalOverlayOnPlayer(EntityPlayer ent) {
         // Only show the portal screen effect for the local player when they were actually caught in the blast, not
         // for every client that sees the explosion. The entities are compared by id as the server side player
-        // entity is passed in when playing single player.
-        EntityPlayer localPlayer = Minecraft.getMinecraft().thePlayer;
+        // entity is passed in when playing single player. 'timeInPortal' is declared on EntityPlayerSP.
+        EntityPlayerSP localPlayer = Minecraft.getMinecraft().thePlayer;
         if (localPlayer != null && ent != null && ent.getEntityId() == localPlayer.getEntityId()) {
             localPlayer.timeInPortal = 1;
         }
