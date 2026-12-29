@@ -37,7 +37,7 @@ public class ItemConfusingDust extends Item {
                     .getPrivateValue(PotionHelper.class, null, "potionRequirements", "field_77927_l");
             myPotionRequirements.put(Integer.valueOf(Potion.confusion.getId()), "0 & 1 & 2 & !3 & 0+6");
         } catch (Exception e) {
-            Log.error("ItemWitheringDust: Could not register wither potion recipe " + e);
+            Log.error("ItemConfusingDust: Could not register confusion potion recipe " + e);
         }
     }
 

@@ -213,7 +213,9 @@ public class ItemGuardiansBow extends ItemBow {
             } else {
                 ratio *= ratio;
             }
-            fovEvt.newfov = (1.0F - ratio * getFovMultiplier());
+            // Must scale the value that other mods / sprinting already produced, not replace it, or the FOV snaps
+            // back to a fixed value while the bow is drawn.
+            fovEvt.newfov *= (1.0F - ratio * getFovMultiplier());
 
         }
 

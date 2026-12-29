@@ -17,7 +17,6 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
@@ -217,12 +216,13 @@ public class EntityFallenMount extends EntityHorse implements IEnderZooMob {
         if (isRidden() || isDead) {
             return false;
         }
-        super.attackEntityAsMob(target);
+        // EntityLiving.attackEntityAsMob() already applies the attack damage, so returning its result is all that is
+        // needed. The old code applied the damage a second time, which made the mount hit for twice its damage value.
+        boolean result = super.attackEntityAsMob(target);
         if (!isRearing()) {
             makeHorseRearWithSound();
         }
-        float damage = (float) getEntityAttribute(SharedMonsterAttributes.attackDamage).getAttributeValue();
-        return target.attackEntityFrom(DamageSource.causeMobDamage(this), damage);
+        return result;
     }
 
     @Override

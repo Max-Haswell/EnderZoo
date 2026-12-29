@@ -38,7 +38,10 @@ public class GuardiansBowRenderer implements IItemRenderer {
     @Override
     public void renderItem(ItemRenderType type, ItemStack item, Object... data) {
         EntityLivingBase living = (EntityLivingBase) data[1];
-        for (int i = 0; i < item.getItem().getRenderPasses(item.getItemDamage()) + 1; i++) {
+        // getRenderPasses() already returns the number of *additional* passes, so the total is passes + 1, and that
+        // total is exactly what the loop must not exceed (the old code rendered one duplicate pass).
+        int passes = item.getItem().getRenderPasses(item.getItemDamage()) + 1;
+        for (int i = 0; i < passes; i++) {
             renderItem(living, item, i, type);
         }
     }

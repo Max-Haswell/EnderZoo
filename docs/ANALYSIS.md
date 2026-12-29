@@ -79,6 +79,27 @@
 умолчанию, звуки Wither Cat — ванильные кошачьи (`TODO` в коде), выбор эффекта зелья ведьмы зависит от порядка
 `Potion.potionTypes`.
 
+### 0.3 Третья волна: Fallen Knight/Mount, Wither Witch, Dire Wolf, конфиг, рендеры (v3.0.0)
+
+| # | Проблема | Где | Как исправлено |
+|---|---|---|---|
+| 1 | Верховой Fallen Mount наносил **двойной урон**: `super.attackEntityAsMob()` уже применяет урон, а следом вызывался `target.attackEntityFrom()` с тем же значением | `entity/EntityFallenMount.java` | возвращается результат `super`, второй удар убран (рёв коня остался) |
+| 2 | Лук Стража при натяжении **перезаписывал FOV** (`fovEvt.newfov = 1 - ratio*mult`), из-за чего сбрасывались зум/спринт и картинка «дёргалась» | `item/ItemGuardiansBow.java` | значение масштабируется: `fovEvt.newfov *= ...` |
+| 3 | Ведьма: `throwHealthPotion()` создавал `EntityPotion` с `null` в руке → `NullPointerException` в тике сущности | `entity/EntityWitherWitch.java` | проверка `null`, таймеры сбрасываются, исключение не возникает |
+| 4 | Список котов ведьмы не чистился: `catDied()` вызывается только из `setDead()`, а деспавн/выгрузка чанка идут другим путём, мёртвым котам продолжали выдавать цели | `entity/EntityWitherWitch.java` | в `manageCats()` мёртвые записи удаляются через `Iterator` |
+| 5 | `MobInfo` копировал `Config.<health/attack>` в поля enum при загрузке класса → правки через конфиг-GUI не применялись к новым мобам до перезапуска | `entity/MobInfo.java` | значения читаются геттерами при спавне (`applyAttributes`), плюс проверки на отсутствующий атрибут |
+| 6 | То же для `EntityDireSlime.SlimeConf` (здоровье/урон/шанс размера) | `entity/EntityDireSlime.java` | `SlimeConf` хранит только размер, остальное — геттеры к `Config` |
+| 7 | `GuardiansBowRenderer` рисовал на один проход больше, чем есть у предмета (`getRenderPasses(...) + 1` в условии `<`) → дублирующий проход | `item/GuardiansBowRenderer.java` | число проходов считается один раз и используется как верхняя граница |
+| 8 | Ошибка регистрации рецепта `ItemConfusingDust` писалась в лог как «ItemWitheringDust» | `item/ItemConfusingDust.java` | исправлено сообщение |
+| 9 | `EntityFallenKnight`: `NAME` не `final`, недостижимая ветка `case 4` (алмазный меч не мог выпасть: уровень 0..3) | `entity/EntityFallenKnight.java` | `final`, мёртвая ветка удалена |
+
+Проверено в этой волне и признано корректным: `EntityFallenKnight` (спавн коня, `isMounted`, дроп, mobsinfo-дроп),
+`EntityWitherWitch` (зелья/лечение, NBT котов, `setRevengeTarget`), `EntityDireWolf` (вой, групповое агро,
+коллары, `setPosition`), `EntityConcussionCreeper`, `TeleportHelper`, `spawn/impl/*` (семантика `dimensionExclude`
+корректна: `true` = «можно спавнить»), `vec/*`, `Config` (порядок секций, чтение id), `BrewingUtil`,
+`ItemWitheringDust`, `RenderWitherWitch`, `RenderFallenMount`, `RenderEnderminy`, `RenderDireSlime`,
+`RenderConcussionCreeper`, `GuardiansBowRenderer`, `DebugUtil` (только dev-среда).
+
 ---
 
 ## 1. Краткое резюме

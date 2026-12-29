@@ -1,6 +1,7 @@
 package crazypants.enderzoo.entity;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import net.minecraft.entity.EntityLivingBase;
@@ -236,6 +237,12 @@ public class EntityWitherWitch extends EntityMob implements IRangedAttackMob, IE
 
     protected void throwHealthPotion() {
         ItemStack potion = getHeldItem();
+        // EntityPotion null checks nothing: an empty hand here used to throw a NullPointerException in the entity tick
+        if (potion == null) {
+            isHealing = false;
+            healTimer = 80;
+            return;
+        }
         EntityPotion entitypotion = new EntityPotion(worldObj, this, potion);
         Vec3 lookVec = getLookVec();
 
@@ -335,6 +342,13 @@ public class EntityWitherWitch extends EntityMob implements IRangedAttackMob, IE
     }
 
     protected void manageCats() {
+        // Cats despawn on their own (and then never call catDied()), so dead entries have to be dropped here. Otherwise
+        // the list keeps growing over the life of the witch and dead cats are still given attack targets.
+        for (Iterator<EntityWitherCat> it = cats.iterator(); it.hasNext();) {
+            if (!it.next().isEntityAlive()) {
+                it.remove();
+            }
+        }
         if (cats.isEmpty()) {
             return;
         }

@@ -1,4 +1,25 @@
 -------------------------------------------
+Version 3.0.0
+-------------------------------------------
+
+Fixes
+
+- A Fallen Mount that was not being ridden hit for twice its damage value: the attack damage was applied by the
+  superclass and then applied a second time
+- Drawing the Guardian's Bow overwrote the field of view instead of scaling it, so the zoom of another mod (or of
+  sprinting) was thrown away for a moment and the screen snapped
+- A Wither Witch that was about to throw a healing potion with an empty hand crashed the server tick with a
+  NullPointerException
+- A Wither Witch never dropped dead Wither Cats from its list, because a cat that despawns or whose chunk unloads
+  does not go through setDead(); dead cats were still handed attack targets
+- The health and attack damage of a mob were copied into the mob registration table when the class was loaded, so
+  values changed in the config GUI did not apply to newly spawned mobs until the game was restarted. They are read
+  when a mob spawns now (same for the health, damage and size chance of Dire Slimes)
+- The Guardian's Bow was drawn one render pass too many
+- The error message about the confusing dust potion recipe was logged under the withering dust name
+- Cleaned up an unreachable diamond sword branch in the Fallen Knight equipment code
+
+-------------------------------------------
 Version 2.0.0
 -------------------------------------------
 

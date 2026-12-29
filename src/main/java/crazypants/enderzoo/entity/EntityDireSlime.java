@@ -24,21 +24,51 @@ public class EntityDireSlime extends EntityMagmaCube implements IEnderZooMob {
 
     public enum SlimeConf {
 
-        SMALL(1, Config.direSlimeHealth, Config.direSlimeAttackDamage,
-                1 - (Config.direSlimeChanceLarge - Config.direSlimeChanceMedium)),
-        MEDIUM(2, Config.direSlimeHealthMedium, Config.direSlimeAttackDamageMedium, Config.direSlimeChanceMedium),
-        LARGE(4, Config.direSlimeHealthLarge, Config.direSlimeAttackDamageLarge, Config.direSlimeChanceLarge);
+        SMALL(1),
+        MEDIUM(2),
+        LARGE(4);
 
         public final int size;
-        public final double health;
-        public final double attackDamage;
-        public final double chance;
 
-        private SlimeConf(int size, double health, double attackDamage, double chance) {
+        private SlimeConf(int size) {
             this.size = size;
-            this.health = health;
-            this.attackDamage = attackDamage;
-            this.chance = chance;
+        }
+
+        /**
+         * Read from the config each time a slime is created (instead of being copied into the enum at class load), so
+         * config GUI changes apply to newly spawned slimes without a restart.
+         */
+        public double getHealth() {
+            switch (this) {
+                case SMALL:
+                    return Config.direSlimeHealth;
+                case MEDIUM:
+                    return Config.direSlimeHealthMedium;
+                default:
+                    return Config.direSlimeHealthLarge;
+            }
+        }
+
+        public double getAttackDamage() {
+            switch (this) {
+                case SMALL:
+                    return Config.direSlimeAttackDamage;
+                case MEDIUM:
+                    return Config.direSlimeAttackDamageMedium;
+                default:
+                    return Config.direSlimeAttackDamageLarge;
+            }
+        }
+
+        public double getChance() {
+            switch (this) {
+                case SMALL:
+                    return 1 - (Config.direSlimeChanceLarge - Config.direSlimeChanceMedium);
+                case MEDIUM:
+                    return Config.direSlimeChanceMedium;
+                default:
+                    return Config.direSlimeChanceLarge;
+            }
         }
 
         static SlimeConf getConfForSize(int size) {
@@ -68,8 +98,8 @@ public class EntityDireSlime extends EntityMagmaCube implements IEnderZooMob {
     public void setSlimeSize(int size) {
         super.setSlimeSize(size);
         SlimeConf conf = SlimeConf.getConfForSize(size);
-        getAttributeMap().getAttributeInstance(SharedMonsterAttributes.attackDamage).setBaseValue(conf.attackDamage);
-        getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(conf.health);
+        getAttributeMap().getAttributeInstance(SharedMonsterAttributes.attackDamage).setBaseValue(conf.getAttackDamage());
+        getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(conf.getHealth());
         setHealth(getMaxHealth());
     }
 
@@ -78,7 +108,7 @@ public class EntityDireSlime extends EntityMagmaCube implements IEnderZooMob {
         super.onDeath(damageSource);
         if (!worldObj.isRemote && damageSource != null && damageSource.getEntity() instanceof EntityPlayer) {
             SlimeConf nextConf = SlimeConf.getConfForSize(getSlimeSize()).bigger();
-            if (nextConf != null && worldObj.rand.nextFloat() <= nextConf.chance) {
+            if (nextConf != null && worldObj.rand.nextFloat() <= nextConf.getChance()) {
                 EntityDireSlime spawn = new EntityDireSlime(worldObj);
                 spawn.setSlimeSize(nextConf.size);
                 spawn.setLocationAndAngles(posX, posY, posZ, rotationYaw, 0);
