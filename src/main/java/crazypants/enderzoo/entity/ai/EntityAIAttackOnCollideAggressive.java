@@ -148,7 +148,9 @@ public class EntityAIAttackOnCollideAggressive extends EntityAIBase {
 
         ticksToNextAttack = Math.max(ticksToNextAttack - 1, 0);
 
-        if (distToTargetSq <= attachRange && ticksToNextAttack <= 20) {
+        // The cooldown has to run out completely. With 'ticksToNextAttack <= 20' the check was still true on the tick
+        // right after an attack, so a Dire Wolf hit its target every tick instead of once per attackFrequency ticks.
+        if (distToTargetSq <= attachRange && ticksToNextAttack <= 0) {
             ticksToNextAttack = attackFrequency;
             if (attacker.getHeldItem() != null) {
                 attacker.swingItem();

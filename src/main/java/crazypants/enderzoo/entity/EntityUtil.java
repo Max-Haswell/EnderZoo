@@ -86,16 +86,6 @@ public class EntityUtil {
         return att;
     }
 
-    public static double getDistanceSqToNearestPlayer(Entity entity, double maxRange) {
-        AxisAlignedBB bounds = getBoundsAround(entity, maxRange);
-        EntityPlayer nearest = (EntityPlayer) entity.worldObj
-                .findNearestEntityWithinAABB(EntityPlayer.class, bounds, entity);
-        if (nearest == null) {
-            return 1;
-        }
-        return nearest.getDistanceSqToEntity(entity);
-    }
-
     @SuppressWarnings("rawtypes")
     public static boolean isPlayerWithinRange(Entity entity, double range) {
         List res = entity.worldObj.getEntitiesWithinAABB(EntityPlayer.class, getBoundsAround(entity, range));

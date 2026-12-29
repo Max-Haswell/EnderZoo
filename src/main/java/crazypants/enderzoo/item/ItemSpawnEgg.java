@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.player.EntityPlayer;
@@ -89,7 +90,10 @@ public class ItemSpawnEgg extends Item {
     public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int posX, int posY, int posZ, int par7,
             float par8, float par9, float par10) {
         if (!world.isRemote) {
-            activateSpawnEgg(stack, world, posX, posY, posZ, par7);
+            if (activateSpawnEgg(stack, world, posX, posY, posZ, par7) == null) {
+                // The mob could not be created, so keep the egg instead of consuming it
+                return false;
+            }
             if (!player.capabilities.isCreativeMode) {
                 --stack.stackSize;
             }
@@ -108,14 +112,21 @@ public class ItemSpawnEgg extends Item {
         }
 
         int damage = MathHelper.clamp_int(stack.getItemDamage(), 0, MobInfo.VALUES.length - 1);
-        EntityLiving entity = (EntityLiving) EntityList.createEntityByName(MobInfo.VALUES[damage].getName(), world);
-        spawnEntity(posX + 0.5, posY, posZ + 0.5, entity, world);
-        return entity;
+        Entity entity = EntityList.createEntityByName(MobInfo.VALUES[damage].getName(), world);
+        if (!(entity instanceof EntityLiving)) {
+            // The mob can be disabled in the config or missing completely (an egg from an older world or from another
+            // mod). Casting null used to throw a NullPointerException inside spawnEntity().
+            return null;
+        }
+        EntityLiving living = (EntityLiving) entity;
+        spawnEntity(posX + 0.5, posY, posZ + 0.5, living, world);
+        return living;
     }
 
     public static void spawnEntity(double x, double y, double z, EntityLiving entity, World world) {
-        if (!world.isRemote) {
-            entity.setPosition(x, y, z);
+        if (!world.isRemote && entity != null) {
+            // Same as a vanilla spawn egg: the mob gets a random rotation instead of always facing south
+            entity.setLocationAndAngles(x, y, z, world.rand.nextFloat() * 360.0F, 0.0F);
             entity.onSpawnWithEgg(null);
             world.spawnEntityInWorld(entity);
         }

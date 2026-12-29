@@ -176,7 +176,9 @@ public class EntityDireWolf extends EntityMob implements IEnderZooMob {
         if (howl) {
             if (packHowl <= 0
                     && rand.nextFloat() <= (Config.direWolfPackHowlChance * ((isNight) ? ((isFullMoon) ? 4 : 1) : 1))) {
-                packHowl = rand.nextInt(Config.direWolfPackHowlAmount * ((isFullMoon) ? 2 : 1) + 1);
+                // A non positive config value would make nextInt() throw and kill the entity tick
+                int maxPackHowl = Math.max(0, Config.direWolfPackHowlAmount) * ((isFullMoon) ? 2 : 1);
+                packHowl = rand.nextInt(maxPackHowl + 1);
             }
             lastHowl = worldObj.getTotalWorldTime();
             packHowl = Math.max(packHowl - 1, 0);

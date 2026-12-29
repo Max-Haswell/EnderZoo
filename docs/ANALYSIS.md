@@ -58,6 +58,27 @@
 Не менялось: ванильные splash-зелья ведьмы (`EntityPotion`, `potion/BrewingUtil.java`) — длительность считает
 `PotionHelper`, а обновление таймера при повторном попадании splash-зелья является ванильным поведением.
 
+### 0.2 Вторая волна: проверка остального кода (v2.0.0)
+
+| # | Проблема | Где | Как исправлено |
+|---|---|---|---|
+| 1 | Кулдаун атаки не работал: условие `ticksToNextAttack <= 20` истинно сразу после удара (`ticksToNextAttack = 20`), поэтому моб бил **каждый тик** — Dire Wolf наносил ×20 урона | `entity/ai/EntityAIAttackOnCollideAggressive.java` | условие заменено на `ticksToNextAttack <= 0`, кулдаун реально выдерживается |
+| 2 | Тот же дефект у верхового Fallen Knight: `attackPause <= 20` | `entity/ai/EntityAIMountedAttackOnCollide.java` | `attackPause <= 0` |
+| 3 | В NBT писалась длина фитиля как `byte` (значения > 127 переполняются) | `charge/EntityPrimedCharge.java` | пишется/читается как `int`, при отсутствии ключа берётся 80 |
+| 4 | `readEntityFromNBT` проверял ключ `"charge"`, а `writeEntityToNBT` пишет `"chargeID"` — после перезагрузки чанка/мира заряд терял `charge` и **не взрывался никогда** | `charge/EntityPrimedCharge.java` | проверяется `"chargeID"`, заряд восстанавливается |
+| 5 | Яйцо спавна: `EntityList.createEntityByName()` возвращает `null` для выключенного/незарегистрированного моба, результат кастовался в `EntityLiving` и падал NPE, при этом яйцо всё равно тратилось | `item/ItemSpawnEgg.java` | проверка `instanceof`, при неудаче `onItemUse` возвращает `false` и яйцо не тратится |
+| 6 | Моб из яйца ставился через `setPosition` без поворота (всегда лицом на юг, в отличие от ванильного яйца) | `item/ItemSpawnEgg.java` | `setLocationAndAngles(..., rand*360, 0)`, есть защита от `null` |
+| 7 | `GrowthMode.values()[byte]` без проверки: неизвестное значение из datawatcher/NBT → `ArrayIndexOutOfBoundsException` в тике сущности | `entity/EntityWitherCat.java` | ординал проверяется, при неверном значении возвращается `NONE` |
+| 8 | `rand.nextInt(Config.direWolfPackHowlAmount ... + 1)` падал с `IllegalArgumentException` при отрицательном значении в конфиге | `entity/EntityDireWolf.java` | аргумент ограничен `Math.max(0, ...)` |
+| 9 | То же для `witherWitchMaxCats` при спавне кошек | `entity/EntityWitherWitch.java` | ограничение `Math.max(0, ...)` |
+| 10 | `IoUtil.getResourceAsStream()` возвращает `null` для отсутствующего ресурса → NPE без объяснения причины | `IoUtil.java` | выбрасывается `IOException` с именем ресурса, добавлена проверка в `readStream` |
+| 11 | Неиспользуемый `EntityUtil.getDistanceSqToNearestPlayer()` возвращал `1` («игрок рядом»), когда игроков рядом нет | `entity/EntityUtil.java` | метод удалён как мёртвый код |
+| 12 | Мелочи стиля: `;;`, `public static String NAME` вместо `final` | `entity/EntityFallenMount.java` | приведено к остальному коду |
+
+Осталось неисправленным (требует решения по геймплею, а не багфикса): глобальный модификатор сложности включён по
+умолчанию, звуки Wither Cat — ванильные кошачьи (`TODO` в коде), выбор эффекта зелья ведьмы зависит от порядка
+`Potion.potionTypes`.
+
 ---
 
 ## 1. Краткое резюме

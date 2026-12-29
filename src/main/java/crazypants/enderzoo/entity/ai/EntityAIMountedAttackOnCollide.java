@@ -154,7 +154,9 @@ public class EntityAIMountedAttackOnCollide extends EntityAIBase {
 
         attackPause = Math.max(attackPause - 1, 0);
         double d1 = getAttackReach(target);
-        if (distanceFromAttackerSq <= d1 && attackPause <= 20) {
+        // 'attackPause <= 20' kept the condition true right after an attack, so a mounted Fallen Knight attacked every
+        // tick instead of once per attackPause ticks.
+        if (distanceFromAttackerSq <= d1 && attackPause <= 0) {
             attackPause = 20;
             if (attacker.getHeldItem() != null) {
                 attacker.swingItem();

@@ -1,4 +1,22 @@
 -------------------------------------------
+Version 2.0.0
+-------------------------------------------
+
+Fixes
+
+- Dire Wolves and mounted Fallen Knights attacked once per tick instead of once per cooldown, which made their
+  damage twenty times higher than intended
+- A primed charge (confusing/concussion/ender charge) that was saved and loaded again lost its charge and never
+  exploded, because the NBT key it looked for did not match the one that was written
+- Spawn eggs of a disabled or unregistered mob threw a NullPointerException instead of doing nothing, and the egg
+  was consumed anyway; a spawned mob also gets a random rotation now
+- A Wither Cat with an unknown growth mode in its data/NBT crashed the entity tick instead of falling back to normal
+- Dire Wolf howling and Wither Witch cat spawning could crash with an exception when the related config value was
+  negative
+- A missing bundled config resource produced a NullPointerException instead of a readable error message
+- Removed an unused helper that reported "a player is right here" when no player was found at all
+
+-------------------------------------------
 Version 1.0.0
 -------------------------------------------
 

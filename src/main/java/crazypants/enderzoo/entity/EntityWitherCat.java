@@ -112,7 +112,14 @@ public class EntityWitherCat extends EntityMob implements IOwnable<EntityWitherC
     }
 
     public GrowthMode getGrowthMode() {
-        return GrowthMode.values()[getDataWatcher().getWatchableObjectByte(GROWTH_MODE_INDEX)];
+        // The ordinal comes from the data watcher and from NBT, so it cannot be trusted: an unknown value used to
+        // throw an ArrayIndexOutOfBoundsException inside the entity tick.
+        int ordinal = getDataWatcher().getWatchableObjectByte(GROWTH_MODE_INDEX);
+        GrowthMode[] modes = GrowthMode.values();
+        if (ordinal < 0 || ordinal >= modes.length) {
+            return GrowthMode.NONE;
+        }
+        return modes[ordinal];
     }
 
     public float getAngryScale() {

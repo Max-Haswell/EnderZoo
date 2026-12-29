@@ -14,7 +14,12 @@ import org.apache.commons.io.IOUtils;
 public class IoUtil {
 
     public static String readConfigFile(File copyTo, String resourcePath, boolean replaceIfExists) throws IOException {
-        return readConfigFile(copyTo, IoUtil.class.getResourceAsStream(resourcePath), replaceIfExists);
+        InputStream in = IoUtil.class.getResourceAsStream(resourcePath);
+        if (in == null) {
+            // getResourceAsStream() returns null for a missing resource, which used to end in a NullPointerException
+            throw new IOException("Resource not found in the Ender Zoo jar: " + resourcePath);
+        }
+        return readConfigFile(copyTo, in, replaceIfExists);
     }
 
     public static String readConfigFile(File copyTo, InputStream in, boolean replaceIfExists) throws IOException {
@@ -51,6 +56,9 @@ public class IoUtil {
     }
 
     public static String readStream(InputStream in) throws IOException {
+        if (in == null) {
+            throw new IOException("Cannot read from a null stream");
+        }
         BufferedReader reader = new BufferedReader(new InputStreamReader(in));
         StringBuilder output = new StringBuilder();
         try {

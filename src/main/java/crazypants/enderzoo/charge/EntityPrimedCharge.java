@@ -97,7 +97,7 @@ public class EntityPrimedCharge extends Entity {
 
     @Override
     protected void writeEntityToNBT(NBTTagCompound root) {
-        root.setByte("Fuse", (byte) fuse);
+        root.setInteger("Fuse", fuse);
         if (charge != null) {
             root.setInteger("chargeID", charge.getID());
         }
@@ -105,8 +105,11 @@ public class EntityPrimedCharge extends Entity {
 
     @Override
     protected void readEntityFromNBT(NBTTagCompound root) {
-        fuse = root.getByte("Fuse");
-        if (root.hasKey("charge")) {
+        // getInteger() also reads the byte tag written by older versions, and it does not wrap around for fuses > 127
+        fuse = root.hasKey("Fuse") ? root.getInteger("Fuse") : 80;
+        // The key written in writeEntityToNBT is "chargeID". This used to check for "charge", so a primed charge that
+        // was saved and loaded again (chunk reload, world restart) lost its charge and never exploded.
+        if (root.hasKey("chargeID")) {
             int id = root.getInteger("chargeID");
             getDataWatcher().updateObject(CHARGE_ID_KEY, id);
             charge = ChargeRegister.instance.getCharge(id);

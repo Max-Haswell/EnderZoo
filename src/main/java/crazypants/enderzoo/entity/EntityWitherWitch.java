@@ -253,7 +253,8 @@ public class EntityWitherWitch extends EntityMob implements IRangedAttackMob, IE
         if (!Config.witherCatEnabled) {
             return;
         }
-        int numCats = rand.nextInt(Config.witherWitchMaxCats + 1);
+        // A negative config value would make nextInt() throw while the witch is spawning
+        int numCats = rand.nextInt(Math.max(0, Config.witherWitchMaxCats) + 1);
         numCats = Math.max(numCats, Config.witherWitchMinCats);
         for (int i = 0; i < numCats; i++) {
             Point3i startPoint = EntityUtil.getEntityPositionI(this);
