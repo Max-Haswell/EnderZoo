@@ -22,14 +22,32 @@ public class Enchantments {
         if (arrowId < 0) {
             Log.error("Could not find an empty enchantment ID to add the wither arrow enchantment");
         } else {
-            new EnchantmentWitherArrow(arrowId);
+            addToBookList(new EnchantmentWitherArrow(arrowId), "enderzoo.witherArrow");
         }
 
         int weaponId = resolveId(Config.enchantmentWitherWeaponId, "enderzoo.witherWeapon");
         if (weaponId < 0) {
             Log.error("Could not find an empty enchantment ID to add the wither weapon enchantment");
         } else {
-            new EnchantmentWitherWeapon(weaponId);
+            addToBookList(new EnchantmentWitherWeapon(weaponId), "enderzoo.witherWeapon");
+        }
+    }
+
+    /**
+     * The enchanting table and every other random enchantment source pick their candidates from
+     * {@code Enchantment.enchantmentsBookList}, which vanilla fills once with the vanilla enchantments. Forge allows mods
+     * to append to it, and without this call the two enchantments of this mod can never be found in survival - not at an
+     * enchanting table, not on loot books, not from a villager.
+     */
+    private static void addToBookList(Enchantment enchantment, String name) {
+        try {
+            Enchantment.addToBookList(enchantment);
+        } catch (Exception e) {
+            Log.error(
+                    "Could not add the "
+                            + name
+                            + " enchantment to the enchantment book list, it will not be obtainable at an enchanting table: "
+                            + e);
         }
     }
 

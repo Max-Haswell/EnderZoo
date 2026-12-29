@@ -36,6 +36,18 @@ public abstract class AbstractBiomeFilter implements IBiomeFilter {
         }
     }
 
+    /**
+     * @return true when the filter does not contain a single entry (not even an exclusion), so it cannot match anything.
+     *         A filter that only has exclusions matches every biome that is not excluded.
+     */
+    protected boolean hasNoDescriptors() {
+        return types.isEmpty() && names.isEmpty() && typeExcludes.isEmpty() && nameExcludes.isEmpty();
+    }
+
+    protected boolean hasNoPositiveDescriptors() {
+        return types.isEmpty() && names.isEmpty();
+    }
+
     protected boolean isExcluded(BiomeGenBase candidate) {
         for (BiomeDictionary.Type exType : typeExcludes) {
             if (BiomeDictionary.isBiomeOfType(candidate, exType)) {

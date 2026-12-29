@@ -11,7 +11,7 @@ public class BiomeFilterAny extends AbstractBiomeFilter {
     @Override
     public BiomeGenBase[] getMatchedBiomes() {
 
-        if (types.isEmpty() && names.isEmpty()) {
+        if (hasNoDescriptors()) {
             return new BiomeGenBase[0];
         }
         Set<BiomeGenBase> passedBiomes = new HashSet<BiomeGenBase>();
@@ -37,7 +37,8 @@ public class BiomeFilterAny extends AbstractBiomeFilter {
                 return true;
             }
         }
-        return false;
+        // Only exclusions were declared, so every biome that is not excluded matches
+        return hasNoPositiveDescriptors();
     }
 
 }

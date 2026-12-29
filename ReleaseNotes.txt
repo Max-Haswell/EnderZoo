@@ -1,4 +1,16 @@
 -------------------------------------------
+Version 8.0.0
+-------------------------------------------
+
+Fixes
+
+- The two wither enchantments were registered but never added to the Forge enchantment book list. The enchanting table
+  and every other random enchantment source pick their candidates from that list, so the enchantments could not be
+  obtained in survival at all. They are appended to the list now
+- A biome filter that only declared exclusions (no positive biome entry) matched no biome at all, so such a spawn entry
+  silently did nothing. It now matches every biome that is not excluded
+
+-------------------------------------------
 Version 7.0.0
 -------------------------------------------
 

@@ -11,7 +11,7 @@ public class BiomeFilterAll extends AbstractBiomeFilter {
     @Override
     public BiomeGenBase[] getMatchedBiomes() {
 
-        if (types.isEmpty() && names.isEmpty()) {
+        if (hasNoDescriptors()) {
             return new BiomeGenBase[0];
         }
         Set<BiomeGenBase> result = new HashSet<BiomeGenBase>();
