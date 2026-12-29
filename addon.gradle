@@ -1,0 +1,13 @@
+// Release artifacts use a short name: Ender.Zoo-<release>.jar (plus -dev / -sources), while the mod version itself
+// stays a full version such as <release>.0.0. The number is taken from the version, which the release workflow reads
+// from the git tag (or from the VERSION environment variable): tagging 2.0.0 produces Ender.Zoo-2.jar and a mod that
+// reports version 2.0.0 in mcmod.info and in the @Mod annotation.
+def releaseNumber = providers.provider {
+    def version = project.version.toString()
+    int dot = version.indexOf('.')
+    dot > 0 ? version.substring(0, dot) : version
+}
+
+tasks.withType(org.gradle.api.tasks.bundling.AbstractArchiveTask).configureEach {
+    archiveVersion.set(releaseNumber)
+}
