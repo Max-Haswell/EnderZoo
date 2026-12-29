@@ -1,4 +1,16 @@
 -------------------------------------------
+Version 5.0.0
+-------------------------------------------
+
+Fixes
+
+- A primed charge used data watcher slot 2 for its charge id, which vanilla uses for the entity's custom name. Reading
+  the name of such an entity (Entity.writeToNBT does that on every chunk save) threw a ClassCastException, and the
+  chunk save was aborted without a visible error. The charge id moved to a free slot
+- The ranged attack AI of the Wither Witch kept chasing a target it could not see forever: the counter that the
+  "stop chasing after 100 ticks" limit is based on was never incremented
+
+-------------------------------------------
 Version 4.0.0
 -------------------------------------------
 

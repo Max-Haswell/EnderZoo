@@ -71,6 +71,7 @@ public class EntityAIRangedAttack extends EntityAIBase {
     public void resetTask() {
         attackTarget = null;
         timeTargetVisible = 0;
+        timeTargetHidden = 0;
         timeUntilNextAttack = -1;
     }
 
@@ -82,8 +83,12 @@ public class EntityAIRangedAttack extends EntityAIBase {
 
         if (canSee) {
             ++timeTargetVisible;
+            timeTargetHidden = 0;
         } else {
             timeTargetVisible = 0;
+            // This counter was never incremented, so the limit below never triggered and the mob chased a target it
+            // could not see forever
+            ++timeTargetHidden;
         }
 
         if (distToTargetSq <= attackRangeSq && timeTargetVisible >= 20) {

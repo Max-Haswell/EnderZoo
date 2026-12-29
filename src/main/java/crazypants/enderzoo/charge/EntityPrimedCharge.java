@@ -8,7 +8,13 @@ import net.minecraft.world.World;
 
 public class EntityPrimedCharge extends Entity {
 
-    private static final int CHARGE_ID_KEY = 2;
+    /**
+     * Index of the charge id in the data watcher. Vanilla {@link Entity} already uses the indices 0-4 (0 = flags,
+     * 1 = air, 2 = custom name (String), 3 = name always visible, 4 = silent), so using 2 here replaced the custom name
+     * with an Integer. Any code that reads or writes the name of the entity (for example Entity.writeToNBT, which
+     * writes it on every chunk save) then threw a ClassCastException, and the chunk save was aborted.
+     */
+    private static final int CHARGE_ID_KEY = 20;
 
     private int fuse = 80;
     private EntityLivingBase chargePlacedBy;
