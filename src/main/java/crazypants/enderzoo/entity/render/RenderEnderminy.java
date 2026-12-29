@@ -17,10 +17,22 @@ import crazypants.enderzoo.entity.EntityEnderminy;
 
 public class RenderEnderminy extends RenderLiving {
 
-    private static final String PATH = Config.enderminyOldTexture ? "entity/old/" : "entity/";
-    private static final ResourceLocation endermanEyesTexture = new ResourceLocation(
-            "enderzoo:" + PATH + "enderminy_eyes.png");
-    private static final ResourceLocation endermanTextures = new ResourceLocation("enderzoo:" + PATH + "enderminy.png");
+    private ResourceLocation endermanEyesTexture;
+    private ResourceLocation endermanTextures;
+    private boolean oldTexture;
+
+    /**
+     * Resolved on use instead of when the class is loaded, so switching the old texture in the config GUI does not
+     * require a restart.
+     */
+    private void resolveTextures() {
+        if (endermanTextures == null || oldTexture != Config.enderminyOldTexture) {
+            oldTexture = Config.enderminyOldTexture;
+            String path = oldTexture ? "entity/old/" : "entity/";
+            endermanTextures = new ResourceLocation("enderzoo:" + path + "enderminy.png");
+            endermanEyesTexture = new ResourceLocation("enderzoo:" + path + "enderminy_eyes.png");
+        }
+    }
 
     private ModelEnderman endermanModel;
     private Random rnd = new Random();
@@ -44,6 +56,7 @@ public class RenderEnderminy extends RenderLiving {
     }
 
     protected ResourceLocation getEntityTexture(EntityEnderminy p_110775_1_) {
+        resolveTextures();
         return endermanTextures;
     }
 
@@ -51,6 +64,7 @@ public class RenderEnderminy extends RenderLiving {
         if (p_77032_2_ != 0) {
             return -1;
         } else {
+            resolveTextures();
             bindTexture(endermanEyesTexture);
             float f1 = 1.0F;
             GL11.glEnable(GL11.GL_BLEND);

@@ -79,6 +79,25 @@
 умолчанию, звуки Wither Cat — ванильные кошачьи (`TODO` в коде), выбор эффекта зелья ведьмы зависит от порядка
 `Potion.potionTypes`.
 
+### 0.6 Шестая волна: клиентский код, конфиг и рендер (v6.0.0)
+
+| # | Проблема | Где | Как исправлено |
+|---|---|---|---|
+| 1 | `spawnParticles()` в сущности Wither Cat использует `Minecraft.getMinecraft()` и `EntityFX`, но не помечен `@SideOnly(Side.CLIENT)`. На выделенном сервере клиентских классов нет, а FML вырезает только помеченные методы, поэтому класс сущности держит ссылки на отсутствующие типы — классический `NoClassDefFoundError` на сервере | `entity/EntityWitherCat.java` | метод помечен `@SideOnly(Side.CLIENT)`; вызов остаётся под `if (worldObj.isRemote)`, как требует стандартный приём Forge |
+| 2 | `ATTACK_MOVE_SPEED` — `static final` копия `Config.fallenKnightChargeSpeed`, снятая при инициализации класса: изменение `fallenKnightChargeSpeed` в GUI не применялось до перезапуска (остальной мод читает конфиг «на лету») | `entity/EntityFallenKnight.java` | константа удалена, скорость читается из конфига при создании AI |
+| 3 | То же для `MOUNTED_ATTACK_MOVE_SPEED` (`fallenMountChargeSpeed`), причём это публичная константа, которую использовал ещё и рыцарь | `entity/EntityFallenMount.java` | константа заменена методом `getMountedAttackMoveSpeed()`, читающим конфиг |
+| 4 | `PATH`/`ResourceLocation` в рендерерах Concussion Creeper и Enderminy вычислялись один раз при загрузке класса: переключатель «старая текстура» в GUI не работал без перезапуска | `entity/render/RenderConcussionCreeper.java`, `entity/render/RenderEnderminy.java` | текстура выбирается при отрисовке и кэшируется до изменения настройки |
+
+Проверено в этой волне дополнительно и признано корректным: `Config` (все поля загружаются из конфига, категории
+создаются до чтения), подписка `Config.onConfigChanged` на `FMLCommonHandler.instance().bus()` — сверено с исходником
+FML 1.7.10, где `GuiConfig` постит `OnConfigChangedEvent` именно в эту шину; симметрия NBT-ключей во всех сущностях
+(`scale`/`growthMode`/`canBreakDoors`/`cats`/`chargeID`); `SpawnConfigParser` (защита от NPE на битых записях,
+`BASE_LAND_TYPES`, неизвестный тип биома даёт предупреждение); имена мобов в `SpawnConfig_Core.xml` совпадают с
+`NAME` из кода; `ItemGuardiansBow` (натяжение, чары, расход стрел, FOV); `EntityWitherWitch` (кошки, дроп,
+броски зелий); `EntityAIAttackOnCollideAggressive`, `EntityAIMountedAttackOnCollide`,
+`EntityAINearestAttackableTargetBounded`, `EntityAIFollowOwner`, `EntityAIAttackOnCollideOwned`,
+`EntityUtil`, `VecUtil`, `IoUtil`, `Log`.
+
 ### 0.5 Пятая волна: datawatcher и ranged AI (v5.0.0)
 
 | # | Проблема | Где | Как исправлено |

@@ -38,8 +38,6 @@ public class EntityFallenKnight extends EntitySkeleton implements IEnderZooMob, 
 
     public static final String NAME = "enderzoo.FallenKnight";
 
-    private static final double ATTACK_MOVE_SPEED = Config.fallenKnightChargeSpeed;
-
     private EntityAIMountedArrowAttack aiArrowAttack;
     private EntityAIMountedAttackOnCollide aiAttackOnCollide;
 
@@ -97,8 +95,8 @@ public class EntityFallenKnight extends EntitySkeleton implements IEnderZooMob, 
         if (aiArrowAttack == null) {
             aiArrowAttack = new EntityAIMountedArrowAttack(
                     this,
-                    ATTACK_MOVE_SPEED,
-                    EntityFallenMount.MOUNTED_ATTACK_MOVE_SPEED,
+                    Config.fallenKnightChargeSpeed,
+                    EntityFallenMount.getMountedAttackMoveSpeed(),
                     Config.fallenKnightRangedMinAttackPause,
                     Config.fallenKnightRangedMaxAttackPause,
                     Config.fallenKnightRangedMaxRange,
@@ -112,8 +110,8 @@ public class EntityFallenKnight extends EntitySkeleton implements IEnderZooMob, 
             aiAttackOnCollide = new EntityAIMountedAttackOnCollide(
                     this,
                     EntityPlayer.class,
-                    ATTACK_MOVE_SPEED,
-                    EntityFallenMount.MOUNTED_ATTACK_MOVE_SPEED,
+                    Config.fallenKnightChargeSpeed,
+                    EntityFallenMount.getMountedAttackMoveSpeed(),
                     false);
         }
         return aiAttackOnCollide;

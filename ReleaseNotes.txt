@@ -1,4 +1,18 @@
 -------------------------------------------
+Version 6.0.0
+-------------------------------------------
+
+Fixes
+
+- The Wither Cat spawned its growth particles from client code that was not marked as client only. On a dedicated
+  server the client classes it uses do not exist, so the method can no longer be called there by accident and the
+  server is able to strip it
+- The charge speed of a Fallen Knight and of its mount was copied out of the config when the class was loaded, so a
+  value changed in the config GUI only took effect after a restart. Both are read on use now
+- The old-texture switch of the Concussion Creeper and of the Enderminy was evaluated once when the renderer class was
+  loaded; the texture is now chosen on use, so the switch in the config GUI applies immediately
+
+-------------------------------------------
 Version 5.0.0
 -------------------------------------------
 

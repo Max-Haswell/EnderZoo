@@ -29,7 +29,13 @@ public class EntityFallenMount extends EntityHorse implements IEnderZooMob {
     public static final int EGG_FG_COL = 0xA0A0A0;
     public static final String NAME = "enderzoo.FallenMount";
 
-    public static final double MOUNTED_ATTACK_MOVE_SPEED = Config.fallenMountChargeSpeed;
+    /**
+     * Read from the config on use instead of copying the value into a constant when the class is loaded, so a value
+     * changed in the config GUI is used by mobs that are spawned afterwards.
+     */
+    public static double getMountedAttackMoveSpeed() {
+        return Config.fallenMountChargeSpeed;
+    }
 
     private boolean wasRidden = false;
     private final EntityAINearestAttackableTarget findTargetAI;
@@ -49,7 +55,7 @@ public class EntityFallenMount extends EntityHorse implements IEnderZooMob {
         tasks.addTask(8, new EntityAILookIdle(this));
 
         findTargetAI = new EntityAINearestAttackableTarget(this, EntityPlayer.class, 0, true);
-        attackAI = new EntityAIAttackOnCollide(this, EntityPlayer.class, MOUNTED_ATTACK_MOVE_SPEED, false);
+        attackAI = new EntityAIAttackOnCollide(this, EntityPlayer.class, getMountedAttackMoveSpeed(), false);
         updateAttackAI();
     }
 

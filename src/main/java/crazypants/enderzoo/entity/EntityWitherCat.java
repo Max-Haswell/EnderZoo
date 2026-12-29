@@ -21,6 +21,8 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import crazypants.enderzoo.config.Config;
 import crazypants.enderzoo.entity.ai.EntityAIAttackOnCollideOwned;
 import crazypants.enderzoo.entity.ai.EntityAIFollowOwner;
@@ -282,6 +284,11 @@ public class EntityWitherCat extends EntityMob implements IOwnable<EntityWitherC
 
     }
 
+    /**
+     * Client only: this uses {@link Minecraft}, which does not exist on a dedicated server. Without the annotation FML
+     * cannot strip the method on the server side and the class keeps a reference to a missing client class.
+     */
+    @SideOnly(Side.CLIENT)
     private void spawnParticles() {
         double startX = posX;
         double startY = posY;
