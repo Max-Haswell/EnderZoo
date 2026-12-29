@@ -1,12 +1,22 @@
-// Release artifacts use a short name: Ender.Zoo-<release>.jar (plus -dev / -sources), while the mod version itself
-// stays a full version such as <release>.0.0. The number is taken from the version, which the release workflow reads
-// from the git tag (or from the VERSION environment variable): tagging 2.0.0 produces Ender.Zoo-2.jar and a mod that
-// reports version 2.0.0 in mcmod.info and in the @Mod annotation.
-def releaseNumber = providers.provider {
-    def version = project.version.toString()
-    int dot = version.indexOf('.')
-    dot > 0 ? version.substring(0, dot) : version
+// Release tags are named exactly like the release itself ("v3" for the "Ender Zoo - v3" release), while the mod keeps
+// a full version (v3 -> 3.0.0) and the artifacts use a short name: Ender.Zoo-3.jar (plus -dev and -sources). The
+// version is provided by the release workflow, which sets the VERSION environment variable to the tag name.
+def rawModVersion = project.version.toString().trim()
+def modVersion = rawModVersion
+if (modVersion.length() > 1 && (modVersion.startsWith('v') || modVersion.startsWith('V'))) {
+    modVersion = modVersion.substring(1)
 }
+// A bare release number ("3") is expanded to the full mod version ("3.0.0")
+if (modVersion ==~ /\d+/) {
+    modVersion = modVersion + '.0.0'
+}
+// @Mod(version = GRADLETOKEN_VERSION) and ${modVersion} in mcmod.info both read the project version lazily, so setting
+// it here (the addon script is applied before those tasks are executed) is enough for the whole build.
+project.setVersion(modVersion)
+project.ext.modVersion = modVersion
+
+def dot = modVersion.indexOf('.')
+def releaseNumber = dot > 0 ? modVersion.substring(0, dot) : modVersion
 
 tasks.withType(org.gradle.api.tasks.bundling.AbstractArchiveTask).configureEach {
     archiveVersion.set(releaseNumber)
