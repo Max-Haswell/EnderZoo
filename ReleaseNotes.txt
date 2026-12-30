@@ -9,6 +9,12 @@ Fixes
   it logged "Could not find enchantment with name enchantment.enderzoo.witherArrow/witherWeapon" and skipped the
   recipes. The enchantments are registered in preInit now, as soon as the config is loaded
 
+Changes
+
+- The released jar is now named after the release tag itself: Ender.Zoo-v9.jar (and Ender.Zoo-v9-dev.jar /
+  Ender.Zoo-v9-sources.jar) instead of Ender.Zoo-9.jar, so the file name matches the tag and the release title. The
+  version inside the jar is unchanged (9.0.0)
+
 -------------------------------------------
 Version 8.0.0
 -------------------------------------------

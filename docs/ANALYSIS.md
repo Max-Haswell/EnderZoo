@@ -79,11 +79,15 @@
 умолчанию, звуки Wither Cat — ванильные кошачьи (`TODO` в коде), выбор эффекта зелья ведьмы зависит от порядка
 `Potion.potionTypes`.
 
-### 0.9 Девятая волна: порядок регистрации чар (v9.0.0)
+### 0.9 Девятая волна: порядок регистрации чар и имя артефакта (v9.0.0)
 
 | # | Проблема | Где | Как исправлено |
 |---|---|---|---|
 | 1 | В логе при старте: `Could not find enchantment with name enchantment.enderzoo.witherArrow when parsing enchanter recipes` (и то же для `witherWeapon`). Ender IO ищет чары по имени, перебирая `Enchantment.enchantmentsList` (`EnchanterRecipe.getEnchantmentFromName`), и делает это в **своём** `postInit` (`EnderIO.postInit` → `EnchanterRecipeManager.loadRecipesFromConfig()`). Мы регистрировали чары в своём `postInit`, а порядок `postInit` у модов не гарантирован (EnderIO идёт раньше), поэтому в момент разбора рецептов чар мода ещё не существовало — рецепты энчантера для `witheringDust`/зелий молча отбрасывались | `EnderZoo.java` | чары регистрируются в `preInit` сразу после `Config.load(...)`, до всех `init`/`postInit` других модов; `Enchantments.getInstance()` идемпотентен, вызов из `postInit` убран |
+
+В той же волне приведено в порядок имя артефакта: `addon.gradle` подставлял в `archiveVersion` major-компонент
+версии (`9` → `Ender.Zoo-9.jar`), хотя тег называется `v9`. Теперь в `archiveVersion` идёт сам тег (`v9`), поэтому
+файл называется `Ender.Zoo-v9.jar` и совпадает с тегом и заголовком релиза; версия внутри jar остаётся `9.0.0`.
 
 Две другие строки из того же лога к моду отношения не имеют: `EnchanterRecipes_Core.xml` в Ender IO содержит рецепты для
 необязательных модов, и предупреждения по `enchantment.repair` и `enchantment.soul_stealer` (мод `SSTOW`, Soul Shards:

@@ -1,6 +1,7 @@
-// Release tags are named exactly like the release itself ("v3" for the "Ender Zoo - v3" release), while the mod keeps
-// a full version (v3 -> 3.0.0) and the artifacts use a short name: Ender.Zoo-3.jar (plus -dev and -sources). The
-// version is provided by the release workflow, which sets the VERSION environment variable to the tag name.
+// Release tags are named exactly like the release itself ("v3" for the "Ender Zoo - v3" release). The mod keeps a full
+// version (v3 -> 3.0.0) for @Mod and mcmod.info, while the artifacts carry the tag verbatim: Ender.Zoo-v3.jar (plus
+// -dev and -sources), so the file name always matches the tag and the release title. The version is provided by the
+// release workflow, which sets the VERSION environment variable to the tag name.
 def rawModVersion = project.version.toString().trim()
 def modVersion = rawModVersion
 if (modVersion.length() > 1 && (modVersion.startsWith('v') || modVersion.startsWith('V'))) {
@@ -15,9 +16,13 @@ if (modVersion ==~ /\d+/) {
 project.setVersion(modVersion)
 project.ext.modVersion = modVersion
 
-def dot = modVersion.indexOf('.')
-def releaseNumber = dot > 0 ? modVersion.substring(0, dot) : modVersion
+// Artifacts are named after the tag itself (Ender.Zoo-v9.jar). Local builds run without a tag, so a plain version gets
+// the "v" prefix too, which keeps the name of a local build identical to the released one.
+def releaseTag = rawModVersion
+if (!releaseTag.toLowerCase().startsWith('v')) {
+    releaseTag = 'v' + releaseTag
+}
 
 tasks.withType(org.gradle.api.tasks.bundling.AbstractArchiveTask).configureEach {
-    archiveVersion.set(releaseNumber)
+    archiveVersion.set(releaseTag)
 }
