@@ -234,7 +234,8 @@ public class BlockConfusingCharge extends BlockTNT implements ICharge {
 
     protected void onIgnitedByNeighbour(World world, int x, int y, int z, EntityLivingBase placedBy) {
         EntityPrimedCharge entity = new EntityPrimedCharge(this, world, x + 0.5F, y + 0.5F, z + 0.5F, placedBy);
-        entity.setFuse(world.rand.nextInt(entity.getFuse() / 4) + entity.getFuse() / 8);
+        // nextInt() throws for a bound of zero, which a fuse shorter than four ticks would produce
+        entity.setFuse(world.rand.nextInt(Math.max(1, entity.getFuse() / 4)) + entity.getFuse() / 8);
         world.spawnEntityInWorld(entity);
     }
 

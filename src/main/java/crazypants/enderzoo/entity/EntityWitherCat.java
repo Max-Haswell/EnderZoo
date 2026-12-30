@@ -198,6 +198,10 @@ public class EntityWitherCat extends EntityMob implements IOwnable<EntityWitherC
             if (lastScale != scale) {
                 spawnParticles();
                 lastScale = scale;
+                // The maximum health is an attribute modifier that is only applied by the server, while the entity's
+                // health value itself is synced. Without this the client kept the untransformed maximum and showed a
+                // transformed cat with more health than it could have (30 of 12 in WAILA and similar overlays).
+                updateMaxHealthModifier((scale - 1) / (ANGRY_SCALE - 1));
             }
             return;
         }
@@ -267,21 +271,30 @@ public class EntityWitherCat extends EntityMob implements IOwnable<EntityWitherC
         att.applyModifier(mod);
     }
 
-    protected void updateHealth(float growthRatio) {
+    private void updateMaxHealthModifier(float growthRatio) {
         IAttributeInstance att = EntityUtil
                 .removeModifier(this, SharedMonsterAttributes.maxHealth, HEALTH_BOOST_MOD_UID);
-        if (growthRatio == 0) {
+        if (growthRatio <= 0) {
             return;
         }
-        double currentRatio = getHealth() / getMaxHealth();
         double healthDif = Config.witherCatAngryHealth - Config.witherCatHealth;
-        double toAdd = healthDif * growthRatio;
-        AttributeModifier mod = new AttributeModifier(HEALTH_BOOST_MOD_UID, "Transformed Attack Modifier", toAdd, 0);
-        att.applyModifier(mod);
+        att.applyModifier(
+                new AttributeModifier(
+                        HEALTH_BOOST_MOD_UID,
+                        "Transformed Health Modifier",
+                        healthDif * growthRatio,
+                        0));
+    }
 
-        double newHealth = currentRatio * getMaxHealth();
-        setHealth((float) newHealth);
-
+    protected void updateHealth(float growthRatio) {
+        // The ratio has to be measured before the modifier is removed. Measuring it afterwards compared the current
+        // health against the base maximum, so a damaged cat (15 of 30) came out as 15/12 = 1.25 of the base maximum and
+        // was healed to full health on every step of the transformation. A shrinking cat was never clamped at all.
+        float oldMaxHealth = getMaxHealth();
+        double currentRatio = oldMaxHealth > 0 ? getHealth() / oldMaxHealth : 1;
+        updateMaxHealthModifier(growthRatio);
+        // setHealth() clamps to the new maximum, which also covers the shrink case
+        setHealth((float) (currentRatio * getMaxHealth()));
     }
 
     /**

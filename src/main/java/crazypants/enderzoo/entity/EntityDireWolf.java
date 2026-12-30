@@ -94,12 +94,6 @@ public class EntityDireWolf extends EntityMob implements IEnderZooMob {
         int j = MathHelper.floor_double(this.boundingBox.minY);
         int k = MathHelper.floor_double(this.posZ);
         // Only allow spawning if on top of a snow block or a snow layer
-        /*
-         * if (this.worldObj.getBlock(i, j - 1, k) == Blocks.snow) {
-         * System.out.println("Dire Wolf spawning on snow block at " + i + " " + j + " " + k ); } if
-         * (this.worldObj.getBlock(i, j, k) == Blocks.snow_layer) {
-         * System.out.println("Dire Wolf spawning on snow layer at " + i + " " + j + " " + k); }
-         */
         return (this.worldObj.getBlock(i, j - 1, k) == Blocks.snow
                 || this.worldObj.getBlock(i, j, k) == Blocks.snow_layer)
                 && this.worldObj.getFullBlockLightValue(i, j, k) > 8
@@ -119,12 +113,6 @@ public class EntityDireWolf extends EntityMob implements IEnderZooMob {
     public int getMaxSpawnedInChunk() {
         return 6;
     }
-
-    // @Override
-    // public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
-    // System.out.println("EntityDireWolf.isCreatureType: " + type);
-    // return type.getCreatureClass().isAssignableFrom(this.getClass());
-    // }
 
     private void updateAngry() {
         getDataWatcher().updateObject(ANGRY_INDEX, getAttackTarget() != null ? (byte) 1 : (byte) 0);
@@ -150,8 +138,6 @@ public class EntityDireWolf extends EntityMob implements IEnderZooMob {
         playSound("mob.wolf.step", 0.15F, 1.0F);
     }
 
-    // static long nextprinttime=0;
-
     @Override
     protected String getLivingSound() {
         if (isAngry()) {
@@ -164,12 +150,6 @@ public class EntityDireWolf extends EntityMob implements IEnderZooMob {
         boolean isNight = (worldObj.getWorldTime() > 15000) && (worldObj.getWorldTime() < 21000);
         boolean isFullMoon = (worldObj.getCurrentMoonPhaseFactor() == 1.0)
                 || (worldObj.getCurrentMoonPhaseFactor() == 0.75);
-
-        /*
-         * if( worldObj.getTotalWorldTime() > nextprinttime) { System.out.println("isNight: " + isNight +
-         * "  isFullMoon: " + isFullMoon + " worldTime: " + worldObj.getTotalWorldTime() + " lastHowl: " + lastHowl +
-         * " packHowl: " + packHowl); nextprinttime = worldObj.getTotalWorldTime() + 200; }
-         */
 
         if ((packHowl > 0) && worldObj.getTotalWorldTime() > (lastHowl + 10)) {
             howl = true;

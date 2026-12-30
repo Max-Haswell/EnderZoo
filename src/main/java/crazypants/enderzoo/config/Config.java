@@ -214,8 +214,7 @@ public final class Config {
         try {
             Config.processConfig(config);
         } catch (Exception e) {
-            Log.error("EnderZoo has a problem loading it's configuration");
-            e.printStackTrace();
+            Log.error("EnderZoo has a problem loading it's configuration: " + e);
         } finally {
             if (config.hasChanged()) {
                 config.save();
@@ -490,6 +489,16 @@ public final class Config {
                 "witherCatAttackDamage",
                 witherCatAttackDamage,
                 "Base attack damage of the wither cat").getDouble(witherCatAttackDamage);
+        witherCatAngryHealth = config.get(
+                sectionWitherCat.name,
+                "witherCatAngryHealth",
+                witherCatAngryHealth,
+                "Health of the wither cat once it has fully transformed").getDouble(witherCatAngryHealth);
+        witherCatAngryAttackDamage = config.get(
+                sectionWitherCat.name,
+                "witherCatAngryAttackDamage",
+                witherCatAngryAttackDamage,
+                "Attack damage of the wither cat once it has fully transformed").getDouble(witherCatAngryAttackDamage);
         witherCatAngryAttackDamageHardModifier = config
                 .get(
                         sectionWitherCat.name,

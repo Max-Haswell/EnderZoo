@@ -393,14 +393,12 @@ public class SpawnConfigParser extends DefaultHandler {
 
     @Override
     public void error(SAXParseException e) throws SAXException {
-        Log.error("Error parsing Spawn config file: " + e.getMessage());
-        e.printStackTrace();
+        Log.error("Error parsing Spawn config file: " + e);
     }
 
     @Override
     public void fatalError(SAXParseException e) throws SAXException {
-        Log.error("Error parsing Spawn config file: " + e.getMessage());
-        e.printStackTrace();
+        Log.error("Error parsing Spawn config file: " + e);
     }
 
     public static boolean getBooleanValue(String qName, Attributes attributes, boolean def) {

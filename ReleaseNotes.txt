@@ -1,4 +1,28 @@
 -------------------------------------------
+Version 10.0.0
+-------------------------------------------
+
+Fixes
+
+- A wither cat that transformed, or shrank back, was healed to full health on every step of the change: the health ratio
+  was measured after the maximum health modifier had been removed, so a damaged cat (15 of 30) counted as 25% more than
+  the untransformed maximum. The ratio is measured before the change now, and the health is clamped to the new maximum,
+  which also fixes a shrank cat keeping more health than it could have
+- The maximum health of the transformed cat is an attribute modifier that only the server applied, while the health value
+  itself is synced. Overlays such as WAILA therefore showed a transformed cat with more health than its maximum. The
+  client applies the same modifier now
+- The chain ignition of a confusing charge divided the fuse by four without a lower bound, which makes nextInt() throw
+  for a fuse shorter than four ticks
+
+Changes
+
+- witherCatAngryHealth and witherCatAngryAttackDamage were read from fields that never appeared in the config file, so the
+  stats of the transformed cat could not be tuned at all. Both are regular config options now
+- Configuration and spawn config errors are written to the log with the mod's logger instead of dumping a stack trace to
+  stderr next to the error message
+- Removed commented out debug code from the dire wolf (dead print statements and an unused isCreatureType override)
+
+-------------------------------------------
 Version 9.0.0
 -------------------------------------------
 

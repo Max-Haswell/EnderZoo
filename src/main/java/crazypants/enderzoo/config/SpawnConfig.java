@@ -22,8 +22,7 @@ public class SpawnConfig {
         try {
             defaultVals = IoUtil.readConfigFile(coreFile, Config.CONFIG_RESOURCE_PATH + CONFIG_NAME_CORE, true);
         } catch (IOException e) {
-            Log.error("Could not load core spawn config file " + coreFile + " from EnderZoo jar: " + e.getMessage());
-            e.printStackTrace();
+            Log.error("Could not load core spawn config file " + coreFile + " from EnderZoo jar: " + e);
             return null;
         }
 
@@ -53,8 +52,7 @@ public class SpawnConfig {
                 merge(userEntries, result);
             }
         } catch (Exception e) {
-            Log.error("Could not load user defined spawn entries from file: " + CONFIG_NAME_USER);
-            e.printStackTrace();
+            Log.error("Could not load user defined spawn entries from file: " + CONFIG_NAME_USER + ": " + e);
         }
         return result;
     }
