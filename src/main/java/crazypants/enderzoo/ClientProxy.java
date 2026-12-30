@@ -8,6 +8,7 @@ import net.minecraftforge.client.MinecraftForgeClient;
 
 import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.client.registry.RenderingRegistry;
+import cpw.mods.fml.common.FMLCommonHandler;
 import crazypants.enderzoo.charge.EntityPrimedCharge;
 import crazypants.enderzoo.charge.RenderPrimedCharge;
 import crazypants.enderzoo.config.Config;
@@ -44,6 +45,7 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void load() {
         super.load();
+        FMLCommonHandler.instance().bus().register(new ClientPotionEffectFix());
         if (Config.enderminyEnabled) {
             RenderingRegistry.registerEntityRenderingHandler(EntityEnderminy.class, new RenderEnderminy());
         }

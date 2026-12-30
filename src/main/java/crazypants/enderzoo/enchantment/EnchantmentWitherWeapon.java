@@ -41,6 +41,13 @@ public class EnchantmentWitherWeapon extends Enchantment {
         // never reaches zero and the effect looks like it is stuck a few seconds before its end. A new effect is only
         // given to a target that is not withered already, so the countdown stays visible.
         EntityLivingBase target = (EntityLivingBase) entityHit;
+        // Only the server may hand out effects. The hook is also reached on the client (mob AI attacks there as well,
+        // and a mob with this enchantment on its weapon is what hands the wither effect to the player), and an effect
+        // created on the client is never removed by Minecraft - it stays in the effect list with a timer that does not
+        // move any more.
+        if (target.worldObj == null || target.worldObj.isRemote) {
+            return;
+        }
         if (Config.enchantmentWitherWeaponDuration <= 0 || target.isPotionActive(Potion.wither)) {
             return;
         }

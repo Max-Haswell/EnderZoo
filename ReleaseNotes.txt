@@ -1,4 +1,19 @@
 -------------------------------------------
+Version 12.0.0
+-------------------------------------------
+
+Fixes
+
+- Wither effects from mobs could still be handed out on the client, and an effect created on the client is never
+  removed by Minecraft (removal is guarded by !worldObj.isRemote in EntityLivingBase.updatePotionEffects). The hooks of
+  both enchantments are reached on the client as well: the mob AI attacks there too, and EntityArrow applies the
+  enchantment of its shooter without a side check, so a Fallen Knight with an enchanted sword or bow gave the player a
+  client side wither entry. Both hooks now refuse to work on the client, so the effect the player sees is always the
+  server synced one and its timer counts down
+- Added a client side safety net that drops finished potion effects of the local player: an effect that was created
+  locally would otherwise stay in the effect list forever with a frozen timer
+
+-------------------------------------------
 Version 11.0.0
 -------------------------------------------
 
