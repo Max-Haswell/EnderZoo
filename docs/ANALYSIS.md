@@ -79,6 +79,23 @@
 умолчанию, звуки Wither Cat — ванильные кошачьи (`TODO` в коде), выбор эффекта зелья ведьмы зависит от порядка
 `Potion.potionTypes`.
 
+### 0.11 Одиннадцатая волна: настройки заряда-контузии и клиентские вызовы (v11.0.0)
+
+| # | Проблема | Где | Как исправлено |
+|---|---|---|---|
+| 1 | Телепортная часть **заряда-контузии** настраивалась параметрами **эндер-заряда**: `BlockConcussionCharge.explode` вызывал `BlockEnderCharge.doEntityTeleport(entity)`, который брал `Config.enderChargeRange` и `Config.enderChargeMaxTeleportRange`. То есть радиус и дальность телепорта контузии зависели от чужого заряда и менялись вместе с ним | `charge/BlockEnderCharge.java`, `charge/BlockConcussionCharge.java`, `config/Config.java` | у `doEntityTeleport` появилась перегрузка с явными параметрами; контузия использует собственные настройки `concussionChargeRange` (6) и `concussionChargeMaxTeleportRange` (64) — значения по умолчанию совпадают с прежним поведением |
+| 2 | Визер-ведьма бросала зелья и на клиенте: ranged-AI выполняется на обеих сторонах, а `attackEntityWithRangedAttack`/`throwHealthPotion` не проверяли `worldObj.isRemote` — клиент мог создать несинхронизированную сущность зелья и мигание предмета в руке. Ванильная ведьма такие вызовы закрывает проверкой `!isRemote` | `entity/EntityWitherWitch.java` | в оба метода добавлен ранний выход при `worldObj.isRemote`; таймер атаки берётся у уже полученного `ItemStack`, а не повторным `getHeldItem()` |
+| 3 | Четыре переопределения клиентских методов не имели `@SideOnly(Side.CLIENT)`, поэтому FML не вырезал их на выделенном сервере и класс сохранял ссылки на клиентские типы иконок: `BlockConfusingCharge.getIcon`, `ItemGuardiansBow.getIcon`, `ItemSpawnEgg.registerIcons`, `ItemSpawnEgg.getIconFromDamageForRenderPass` | перечисленные классы | аннотации добавлены, как в остальном коде |
+| 4 | `WailaCompat.getWailaHead`/`getWailaTail` возвращали `null` вместо переданного списка, хотя контракт провайдера — вернуть (возможно неизменённый) список: любой вызывающий, который возьмёт результат, получил бы NPE | `waila/WailaCompat.java` | возвращается `currenttip` |
+
+Проверено в этой волне и признаено корректным: конфиг (автоматическая сверка — мёртвых полей больше нет, все 136 полей читаются в коде),
+`SpawnEntry`/`SpawnConfigParser` (группы: `min >= 0`, `max >= min`, иначе значения по умолчанию), `MobSpawns.addSpawn`/`remove`,
+`EntityDireSlime` (порядок `setSlimeSize` → `super.readEntityFromNBT` не сбрасывает сохранённое здоровье, `SlimeConf` с защитой по размеру),
+`EntityConcussionCreeper` (рефлексия по фитилю кэшируется, взрыв только на сервере, эффект ставится сервером),
+`EntityEnderminy` (`findPlayerToAttack`, групповая агрессия, ограниченные циклы телепорта), `ItemGuardiansBow`
+(расход стрел и урона на обеих сторонах как в ванили, FOV масштабирует значение, а не заменяет),
+`EntityWitherWitch` (NBT котов, `manageCats`, `spawnCats` с `Math.max(0, …)`).
+
 ### 0.10 Десятая волна: трансформация визер-кота и мелочи конфига (v10.0.0)
 
 | # | Проблема | Где | Как исправлено |

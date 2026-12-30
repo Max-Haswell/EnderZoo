@@ -201,6 +201,7 @@ public class BlockConfusingCharge extends BlockTNT implements ICharge {
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int meta) {
         return side == 0 ? bottomIcon : (side == 1 ? topIcon : blockIcon);
     }

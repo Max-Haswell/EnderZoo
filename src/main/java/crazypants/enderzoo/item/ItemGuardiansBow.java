@@ -143,6 +143,7 @@ public class ItemGuardiansBow extends ItemBow {
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public IIcon getIcon(ItemStack stack, int renderPass, EntityPlayer player, ItemStack usingItem, int useRemaining) {
         int useTime = stack.getMaxItemUseDuration() - useRemaining;
         IIcon iicon = itemIcon;

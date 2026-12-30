@@ -174,6 +174,8 @@ public final class Config {
     public static int enderChargeMaxTeleportRange = 64;
 
     public static boolean concussionChargeEnabled = true;
+    public static double concussionChargeRange = 6;
+    public static int concussionChargeMaxTeleportRange = 64;
 
     public static final Section sectionDebug = new Section("Debug", "debug");
     public static boolean spawnConfigPrintDetailedOutput = false;
@@ -718,6 +720,18 @@ public final class Config {
                 sectionCharges.name,
                 concussionChargeEnabled,
                 "If false Concussion Charges will be disabled");
+        concussionChargeRange = config.get(
+                sectionCharges.name,
+                "concussionChargeRange",
+                concussionChargeRange,
+                "The range of the concussion charges teleport effect").getDouble(concussionChargeRange);
+        concussionChargeMaxTeleportRange = config
+                .get(
+                        sectionCharges.name,
+                        "concussionChargeMaxTeleportRange",
+                        concussionChargeMaxTeleportRange,
+                        "The max range effected entities will be teleported by a concussion charge")
+                .getInt(concussionChargeMaxTeleportRange);
 
         enderZooDifficultyModifierEnabled = config.getBoolean(
                 "enderZooDifficultyModifierEnabled",

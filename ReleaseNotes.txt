@@ -1,4 +1,22 @@
 -------------------------------------------
+Version 11.0.0
+-------------------------------------------
+
+Fixes
+
+- The teleport part of a concussion charge was tuned by the ender charge settings (enderChargeRange and
+  enderChargeMaxTeleportRange), so changing the ender charge silently changed the concussion charge as well. Both are
+  separate options now: concussionChargeRange (default 6) and concussionChargeMaxTeleportRange (default 64), which are
+  the values the concussion charge used before
+- The wither witch threw its potions on the client as well: the ranged AI also runs there, so a second, unsynced potion
+  entity could be spawned and the held item flickered. The vanilla witch guards these calls with an isRemote check, and
+  so does this mod now
+- Four client only overrides (the icons of the confusing charge, of the guardian's bow and of the spawn egg) were missing
+  their @SideOnly(Side.CLIENT) annotation, so FML could not strip them on a dedicated server
+- The WAILA body provider returned null from the head and tail callbacks instead of the untouched tooltip list, which a
+  caller could dereference
+
+-------------------------------------------
 Version 10.0.0
 -------------------------------------------
 

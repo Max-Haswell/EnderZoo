@@ -47,8 +47,12 @@ public class BlockEnderCharge extends BlockConfusingCharge {
         doTeleportEffect(world, x, y, z);
     }
 
-    @SuppressWarnings("unchecked")
     public static void doEntityTeleport(EntityPrimedCharge entity) {
+        doEntityTeleport(entity, Config.enderChargeRange, Config.enderChargeMaxTeleportRange);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void doEntityTeleport(EntityPrimedCharge entity, double range, int maxTeleportRange) {
         World world = entity.worldObj;
         world.playSoundEffect(
                 entity.posX,
@@ -65,12 +69,12 @@ public class BlockEnderCharge extends BlockConfusingCharge {
                 2F,
                 1 + ((world.rand.nextFloat() - world.rand.nextFloat()) * 0.2F));
 
-        AxisAlignedBB bb = EntityUtil.getBoundsAround(entity, Config.enderChargeRange);
+        AxisAlignedBB bb = EntityUtil.getBoundsAround(entity, range);
         List<EntityLivingBase> ents = world.getEntitiesWithinAABB(EntityLivingBase.class, bb);
         for (EntityLivingBase ent : ents) {
             boolean done = false;
             for (int i = 0; i < 20 && !done; i++) {
-                done = TeleportHelper.teleportRandomly(ent, Config.enderChargeMaxTeleportRange);
+                done = TeleportHelper.teleportRandomly(ent, maxTeleportRange);
             }
         }
     }

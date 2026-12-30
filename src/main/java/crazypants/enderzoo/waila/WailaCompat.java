@@ -33,7 +33,7 @@ public class WailaCompat implements IWailaEntityProvider {
     @Override
     public List<String> getWailaHead(Entity entity, List<String> currenttip, IWailaEntityAccessor accessor,
             IWailaConfigHandler config) {
-        return null; // not used
+        return currenttip; // not used
     }
 
     @Override
@@ -59,7 +59,7 @@ public class WailaCompat implements IWailaEntityProvider {
     @Override
     public List<String> getWailaTail(Entity entity, List<String> currenttip, IWailaEntityAccessor accessor,
             IWailaConfigHandler config) {
-        return null; // not used
+        return currenttip; // not used
     }
 
     @Override

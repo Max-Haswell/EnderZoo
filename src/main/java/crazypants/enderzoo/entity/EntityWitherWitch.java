@@ -214,6 +214,10 @@ public class EntityWitherWitch extends EntityMob implements IRangedAttackMob, IE
 
     @Override
     public void attackEntityWithRangedAttack(EntityLivingBase entity, float rangeRatio) {
+        // The AI also runs on the client, where spawning the potion would create a second, unsynced projectile
+        if (worldObj.isRemote) {
+            return;
+        }
         if (attackTimer <= 0 && getHeldItem() != null && !isHealing) {
 
             attackedWithPotion = entity;
@@ -224,7 +228,7 @@ public class EntityWitherWitch extends EntityMob implements IRangedAttackMob, IE
             float groundDistance = MathHelper.sqrt_double(x * x + z * z);
 
             ItemStack potion = getHeldItem();
-            attackTimer = getHeldItem().getMaxItemUseDuration();
+            attackTimer = potion.getMaxItemUseDuration();
 
             EntityPotion entitypotion = new EntityPotion(worldObj, this, potion);
             entitypotion.rotationPitch -= -20.0F;
@@ -236,6 +240,9 @@ public class EntityWitherWitch extends EntityMob implements IRangedAttackMob, IE
     }
 
     protected void throwHealthPotion() {
+        if (worldObj.isRemote) {
+            return;
+        }
         ItemStack potion = getHeldItem();
         // EntityPotion null checks nothing: an empty hand here used to throw a NullPointerException in the entity tick
         if (potion == null) {

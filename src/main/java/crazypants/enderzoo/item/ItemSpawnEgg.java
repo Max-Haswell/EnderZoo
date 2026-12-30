@@ -45,6 +45,7 @@ public class ItemSpawnEgg extends Item {
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public void registerIcons(IIconRegister iconRegister) {}
 
     @Override
@@ -53,6 +54,7 @@ public class ItemSpawnEgg extends Item {
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public IIcon getIconFromDamageForRenderPass(int par1, int par2) {
         return Items.spawn_egg.getIconFromDamageForRenderPass(par1, par2);
     }

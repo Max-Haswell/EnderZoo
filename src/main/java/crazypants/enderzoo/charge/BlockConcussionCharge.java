@@ -27,7 +27,11 @@ public class BlockConcussionCharge extends BlockConfusingCharge {
     @Override
     public void explode(EntityPrimedCharge entity) {
         super.explode(entity);
-        BlockEnderCharge.doEntityTeleport(entity);
+        // The teleport part of the concussion charge used to be tuned by the ender charge settings
+        BlockEnderCharge.doEntityTeleport(
+                entity,
+                Config.concussionChargeRange,
+                Config.concussionChargeMaxTeleportRange);
     }
 
     @Override
