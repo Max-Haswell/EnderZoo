@@ -79,6 +79,21 @@
 умолчанию, звуки Wither Cat — ванильные кошачьи (`TODO` в коде), выбор эффекта зелья ведьмы зависит от порядка
 `Potion.potionTypes`.
 
+### 0.9 Девятая волна: порядок регистрации чар (v9.0.0)
+
+| # | Проблема | Где | Как исправлено |
+|---|---|---|---|
+| 1 | В логе при старте: `Could not find enchantment with name enchantment.enderzoo.witherArrow when parsing enchanter recipes` (и то же для `witherWeapon`). Ender IO ищет чары по имени, перебирая `Enchantment.enchantmentsList` (`EnchanterRecipe.getEnchantmentFromName`), и делает это в **своём** `postInit` (`EnderIO.postInit` → `EnchanterRecipeManager.loadRecipesFromConfig()`). Мы регистрировали чары в своём `postInit`, а порядок `postInit` у модов не гарантирован (EnderIO идёт раньше), поэтому в момент разбора рецептов чар мода ещё не существовало — рецепты энчантера для `witheringDust`/зелий молча отбрасывались | `EnderZoo.java` | чары регистрируются в `preInit` сразу после `Config.load(...)`, до всех `init`/`postInit` других модов; `Enchantments.getInstance()` идемпотентен, вызов из `postInit` убран |
+
+Две другие строки из того же лога к моду отношения не имеют: `EnchanterRecipes_Core.xml` в Ender IO содержит рецепты для
+необязательных модов, и предупреждения по `enchantment.repair` и `enchantment.soul_stealer` (мод `SSTOW`, Soul Shards:
+The Old Ways) означают, что соответствующего мода в сборке нет либо он тоже регистрирует чары позже.
+
+Проверено в этой волне: `EnchanterRecipe.getEnchantmentFromName` (перебор `enchantmentsList` по `getName()` — наш
+`setName("enderzoo.witherArrow")` даёт ровно `enchantment.enderzoo.witherArrow`), порядок вызовов в `EnderIO.preInit`/
+`postInit`, содержимое `EnchanterRecipes_Core.xml` (наши чары там есть: `witheringDust` и два зелья), а также то, что
+перенос регистрации в `preInit` не конфликтует с `Enchantment.addToBookList` из v8.0.0.
+
 ### 0.8 Восьмая волна: чары и фильтры биомов (v8.0.0)
 
 | # | Проблема | Где | Как исправлено |

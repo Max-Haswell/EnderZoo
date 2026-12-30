@@ -76,6 +76,13 @@ public class EnderZoo {
         itemForCreativeMenuIcon = ItemForCreativeMenuIcon.create();
 
         Config.load(event);
+
+        // Enchantments are registered here and not in postInit: other mods look enchantments up by name while they build
+        // their own content (Ender IO parses its enchanter recipes in its own postInit, which runs before ours), and at
+        // that point an enchantment created in our postInit does not exist yet. That produced
+        // "Could not find enchantment with name enchantment.enderzoo.witherArrow" warnings and no enchanter recipe.
+        Enchantments.getInstance();
+
         for (MobInfo mob : MobInfo.VALUES) {
             registerEntity(mob);
         }
@@ -163,9 +170,7 @@ public class EnderZoo {
     @EventHandler
     public void postInit(FMLPostInitializationEvent event) {
 
-        // Register enchantments
-        Enchantments.getInstance();
-
+        // The enchantments are already registered in preInit, see the comment there
         MobSpawns.instance.loadSpawnConfig();
         addRecipes();
 

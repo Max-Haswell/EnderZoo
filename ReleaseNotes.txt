@@ -1,4 +1,15 @@
 -------------------------------------------
+Version 9.0.0
+-------------------------------------------
+
+Fixes
+
+- The two enchantments were registered in postInit, which is too late for other mods that look enchantments up by name
+  while they build their content. Ender IO parses its enchanter recipes in its own postInit, which runs before ours, so
+  it logged "Could not find enchantment with name enchantment.enderzoo.witherArrow/witherWeapon" and skipped the
+  recipes. The enchantments are registered in preInit now, as soon as the config is loaded
+
+-------------------------------------------
 Version 8.0.0
 -------------------------------------------
 
